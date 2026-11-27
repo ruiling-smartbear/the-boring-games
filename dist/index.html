@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafafa">
+  <meta name="description" content="小恐龙跳一跳，小鲨鱼游一游。点开就能玩的极简小游戏。">
+  <title>the boring games</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header><a class="wordmark" href="./">the boring games<span>小游戏</span></a><span class="aside">歇一会儿，再出发。</span></header>
+    <nav aria-label="选择小游戏">
+      <button class="game-tab" data-game="bird" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 23 1 16l11 2q7-14 22-8 9 4 7 16l7 3-10 5q-5 9-17 6Q7 37 7 23" fill="currentColor"/><circle cx="32" cy="19" r="4" fill="#fafafa"/><circle cx="33" cy="19" r="2" fill="currentColor"/><path d="m16 24 10 4-9 5" fill="#fafafa"/></svg><span>小鸟拆迁队</span></button>
+      <button class="game-tab selected" data-game="dino" aria-pressed="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 5h14v15H30v7h7v5h-9v10h-6v-7h-6v7h-6V29L5 24V13h5v9h7v-6h11Z" fill="currentColor"/><path d="M33 9h4v4h-4Z" fill="#fafafa"/></svg><span>小恐龙</span></button>
+      <button class="game-tab" data-game="shark" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m10 21 10-5 5-11 6 12q9 2 14 12-11 12-29 4L4 39l2-13-2-11Z" fill="currentColor"/><circle cx="35" cy="25" r="2" fill="#fafafa"/><path d="m30 34-6 8-5-10" fill="currentColor"/></svg><span>小鲨鱼</span></button>
+      <p class="nav-note">不用登录，点开就玩。</p>
+    </nav>
+    <section class="game" aria-labelledby="game-title">
+      <div class="game-heading"><div><h1 id="game-title">小恐龙</h1><p id="game-desc">跳过仙人掌，跑到天黑，再跑到天亮。</p></div><div class="scores"><span>最高 <b id="best">00000</b></span><span>本局 <b id="score">00000</b></span></div></div>
+      <div class="screen" id="screen">
+        <canvas id="canvas" width="960" height="360" tabindex="0" aria-label="小恐龙跑酷，空格或点击跳跃"></canvas>
+        <div class="overlay" id="overlay"><div><h2 id="overlay-title">跑两步？</h2><p id="overlay-copy">空格 / 点击，轻轻一跳。</p><button class="start" id="start">开始玩</button></div></div>
+        <span class="level" id="level">旷野 · 第 1 段</span>
+        <span class="lives" id="lives" role="img" aria-label="剩余 3 条命" hidden>🦈🦈🦈</span>
+        <button class="pause" id="pause" aria-label="暂停游戏" hidden>Ⅱ</button>
+      </div>
+      <div class="toolbar"><div id="dino-options" class="options" aria-label="选择恐龙"><span>小伙伴</span><button class="character active" data-char="0" aria-pressed="true">暴龙</button><button class="character" data-char="1" aria-pressed="false">三角龙</button><button class="character" data-char="2" aria-pressed="false">长颈龙</button></div><span id="shark-options" hidden>按住上浮，松开下沉 · 自动吐泡泡</span><span id="controls">空格 / 点击跳跃</span></div>
+      <p class="hint" id="hint">没有终点，想停就停。<kbd>P</kbd> 暂停</p>
+      <p id="announcement" class="sr-only" aria-live="polite"></p>
+    </section>
+    <footer><span>今天在这里歇了 <b id="time">0 秒</b></span><span>成绩保存在本机 · 切到后台自动暂停</span></footer>
+  </main>
+  <script src="game.js" type="module"></script>
+</body>
+</html>

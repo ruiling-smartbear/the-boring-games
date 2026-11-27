@@ -1,0 +1,53 @@
+{
+  "mode": "built-in image_gen",
+  "assets": [
+    {
+      "key": "shark",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Production 2D casual browser game illustration, original cute doodle cartoon, rounded shapes, soft cel shading, clean thick dark-navy outlines, playful sleepy expression, restrained polished detail, clear silhouette legible at 80 pixels. No text, no logo, no watermark. Single adorable chubby sky-blue baby shark mascot, side profile facing RIGHT, oversized round head, cream belly, tiny stubby fins, sleepy half-lidded eyes, one tiny tooth, little pink cheek, impish laid-back office-break mood. Entire isolated character with comfortable transparent margins, no scenery, no objects, genuine transparent background. Wide composition.",
+      "file": "art/shark-v1.png"
+    },
+    {
+      "key": "rock",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Production 2D casual browser game illustration, original cute doodle cartoon, rounded shapes, soft cel shading, clean thick dark-navy outlines, playful sleepy expression, restrained polished detail, clear silhouette legible at 80 pixels. No text, no logo, no watermark. Single isolated cluster of three rounded blue-slate underwater rocks, tallest middle stone with soft facets, a few aqua moss tufts and tiny peach barnacles. Side-view 2D game obstacle, chunky readable silhouette, no cast ground shadow. Entire cluster visible, genuine transparent background. Square composition.",
+      "file": "art/rock-v1.png"
+    },
+    {
+      "key": "boss-puffer",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Production 2D casual browser game illustration, original cute doodle cartoon, rounded shapes, soft cel shading, clean thick dark-navy outlines, playful sleepy expression, restrained polished detail, clear silhouette legible at 80 pixels. No text, no logo, no watermark. Single comically puffed-up golden yellow pufferfish boss facing LEFT, huge round cheeks, tiny blunt triangular spines, little flippers, grumpy eyebrows over silly eyes, small pursed mouth. Friendly cartoon, not scary. Entire isolated character, genuine transparent background. Square composition.",
+      "file": "art/boss-puffer-v1.png"
+    },
+    {
+      "key": "boss-octopus",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Production 2D casual browser game illustration, original cute doodle cartoon, rounded shapes, soft cel shading, clean thick dark-navy outlines, playful sleepy expression, restrained polished detail, clear silhouette legible at 80 pixels. No text, no logo, no watermark. Single silly coral-pink octopus boss facing LEFT in three-quarter side view, round floppy head, droopy eyelids, six visible curly short tentacles with simple suction cups, white sailor cap slightly crooked. Cute and goofy, friendly not scary. Entire isolated character, genuine transparent background. Square composition.",
+      "file": "art/boss-octopus-v1.png"
+    },
+    {
+      "key": "boss-crab",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Production 2D casual browser game illustration, original cute doodle cartoon, rounded shapes, soft cel shading, clean thick dark-navy outlines, playful sleepy expression, restrained polished detail, clear silhouette legible at 80 pixels. No text, no logo, no watermark. Single chunky turquoise hermit crab boss facing LEFT in three-quarter side view, two oversized rounded mitt-like claws, googly eyes on stalks, blue spiral seashell backpack, cheeky expression. Cute friendly not scary. Entire isolated character, genuine transparent background. Square composition.",
+      "file": "art/boss-crab-v1.png"
+    },
+    {
+      "key": "sea-reef",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Production 2D casual browser game illustration, original cute doodle cartoon, rounded shapes, soft cel shading, clean thick dark-navy outlines, playful sleepy expression, restrained polished detail, clear silhouette legible at 80 pixels. No text, no logo, no watermark. BACKGROUND ONLY, very wide horizontal underwater seascape for side-scrolling swimming game, aspect ratio 8:3. Stage one sunlit coral shallows: saturated clear marine blue water, turquoise sunlight shafts, tiny distant bubbles. Delicate rounded coral and seaweed silhouettes confined to very bottom edge and far sides, far blue reef silhouettes. Center 75 percent is open clean blue water for readable gameplay. Flat side view, no characters, no fish, no text. Mostly blue, not green. Full bleed.",
+      "file": "art/sea-reef-v1.png"
+    },
+    {
+      "key": "sea-ruins",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Production 2D casual browser game illustration, original cute doodle cartoon, rounded shapes, soft cel shading, clean thick dark-navy outlines, playful sleepy expression, restrained polished detail, clear silhouette legible at 80 pixels. No text, no logo, no watermark. BACKGROUND ONLY, very wide horizontal underwater seascape for side-scrolling swimming game, aspect ratio 8:3. Stage two submerged ancient ruins: rich cobalt ocean blue, distant rounded archway and broken little columns at bottom edge, teal coral, sparkling water motes, gentle blue sunbeams. Center 75 percent is uncluttered open blue water for gameplay. Flat side view, no characters, no fish, no text. Full bleed.",
+      "file": "art/sea-ruins-v1.png"
+    },
+    {
+      "key": "sea-abyss",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Production 2D casual browser game illustration, original cute doodle cartoon, rounded shapes, soft cel shading, clean thick dark-navy outlines, playful sleepy expression, restrained polished detail, clear silhouette legible at 80 pixels. No text, no logo, no watermark. BACKGROUND ONLY, very wide horizontal underwater seascape for side-scrolling swimming game, aspect ratio 8:3. Stage three dreamy midnight-blue deep sea: luminous cyan plankton, soft aqua bioluminescent small mushrooms and rounded cave rock silhouettes confined to bottom edge and far sides, subtle blue caustic light, charming not scary. Center 75 percent open navy ocean blue for readable gameplay. Flat side view, no characters, no fish, no jellyfish, no text, no purple. Full bleed.",
+      "file": "art/sea-abyss-v1.png"
+    }
+  ]
+}
