@@ -1,0 +1,16 @@
+import {readdir,readFile,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+
+// Pages caches JS/CSS for ten minutes. Give every release a consistent module
+// version so returning players cannot mix a new page with an old game engine.
+const directory=resolve(process.argv[2]??'dist');
+const version=process.env.GITHUB_SHA??'local';
+if(!/^[a-zA-Z0-9._-]+$/.test(version))throw new Error('Invalid asset version');
+for(const file of await readdir(directory)){
+  if(!file.endsWith('.js'))continue;
+  const path=resolve(directory,file),source=await readFile(path,'utf8');
+  const output=source.replace(/(from\s*['"]\.\.?\/[^'"?]+\.js)(?:\?[^'"]*)?(['"])/g,`$1?v=${version}$2`);
+  await writeFile(path,output);
+}
+const page=resolve(directory,'index.html'),html=await readFile(page,'utf8');
+await writeFile(page,html.replace(/(src="game\.js|href="style\.css)(?:\?[^"]*)?"/g,`$1?v=${version}"`));

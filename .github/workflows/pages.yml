@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v6
       - name: Check game logic
         run: node test.mjs
+      - name: Version browser assets
+        run: node scripts/version-assets.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
