@@ -1,0 +1,29 @@
+{
+  "mode": "built-in image_gen",
+  "assets": [
+    {
+      "key": "fruit-watermelon",
+      "file": "dist/art/fruit-watermelon-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Original humorous casual browser-game sprite illustration. Cute chunky rounded 2D cartoon, thick dark-navy ink outlines, vivid juicy colors, soft cel-shaded highlights, funny expressive face, very readable silhouette at small size. No text, no logos, no watermark. One whole round green striped watermelon with a tiny goofy cross-eyed smiling face, not sliced, tiny stem with one tiny leaf. Entire isolated fruit and comfortable transparent margins. Genuine transparent background. No other fruit, no scene, no floor or shadow patch."
+    },
+    {
+      "key": "fruit-orange",
+      "file": "dist/art/fruit-orange-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Original humorous casual browser-game sprite illustration. Cute chunky rounded 2D cartoon, thick dark-navy ink outlines, vivid juicy colors, soft cel-shaded highlights, funny expressive face, very readable silhouette at small size. No text, no logos, no watermark. One whole juicy round orange, small green leaf at stem, tiny goofy eyes and smiling face. Entire isolated fruit and comfortable transparent margins. Genuine transparent background. No other fruit, no scene, no floor or shadow patch."
+    },
+    {
+      "key": "fruit-strawberry",
+      "file": "dist/art/fruit-strawberry-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Original humorous casual browser-game sprite illustration. Cute chunky rounded 2D cartoon, thick dark-navy ink outlines, vivid juicy colors, soft cel-shaded highlights, funny expressive face, very readable silhouette at small size. No text, no logos, no watermark. One whole plump red strawberry with green leafy crown, little yellow seeds and funny expressive eyes with a goofy grin. Entire isolated fruit and comfortable transparent margins. Genuine transparent background. No other fruit, no scene, no floor or shadow patch."
+    },
+    {
+      "key": "fruit-kitchen",
+      "file": "dist/art/fruit-kitchen-v1.png",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. BACKGROUND ONLY for original playful casual browser fruit-slicing game. Very wide horizontal 8:3 cartoon fruit-juice shack kitchen, rounded 2D hand-inked shapes with thick dark-navy outlines and cheerful warm cel shading. Apricot/coral walls, teal canopy edges at far top sides, wooden countertop confined only to very bottom edge, soft sunny light, small fruit crates at far corners. Center 75 percent uncluttered open pale-peach backdrop for flying fruit gameplay. No text, no people, no floating fruit in center, no logos or watermark, full bleed."
+    }
+  ]
+}

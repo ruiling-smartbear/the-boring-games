@@ -1,30 +1,79 @@
 import {Game,clamp} from './core.js';
+import {OfficeGame,OFFICE_GAMES,wrapLayout,keyboardLayout} from './office-core.js';
 import {drawArt,preloadArt} from './assets.js';
 import {drawShark} from './shark-view.js';
+import {drawOffice} from './office-view.js';
 import {seaStage,SEA_BOSSES} from './sea.js';
-preloadArt();
+import {GAMES,getGame} from './catalog.js';
+import {unlockSound,sound} from './sounds.js';
 const $=s=>document.querySelector(s),canvas=$('#canvas'),ctx=canvas.getContext('2d');
-let kind='bird',character=0,world=960,game=new Game(kind,world),last=0,activeSeconds=0,saveClock=0,savedOver=false;
+let kind='slack',character=0,world=960,game=new OfficeGame(kind,world),last=0,activeSeconds=0,saveClock=0,savedOver=false;
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const persist=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
-const best=read('little-break-best',{});activeSeconds=Number(read('little-break-seconds',0))||0;
-const descriptions={bird:['小鸟拆迁队','点一下飞，按住蓄力，松手炸柱子。','跑什么？拆就完了。','点按飞行 · 长按后松手，释放冲击波','冲击波会冷却 2.4 秒；蓄力时小鸟会缓缓下落。'],dino:['喷嚏恐龙','跑三步不如打个喷嚏。每跳三次，吹飞仙人掌。','跑两步？','空格 / 点击跳跃','每跳三次自动打喷嚏，把前面的仙人掌吹飞。'],shark:['贪吃小鲨鱼','吃鱼冒泡泡，一路游过三个蓝色海域。','游一小会儿？','按住上浮 · 松开下沉 · 自动吐泡泡','吃鱼加分，躲开石头。自动吐泡泡打 Boss，过关补一条命，再往深海游。']};
-function resize(){const r=canvas.getBoundingClientRect();const old=world;world=Math.max(400,r.width/r.height*360);const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);game.width=world;if(old!==world&&game.status==='running')pause();if(game.boss)game.boss.x=Math.min(game.boss.x,world-65);}
+const savedBest=read('little-break-best',{}),best=savedBest&&typeof savedBest==='object'?savedBest:{};
+activeSeconds=Number(read('little-break-seconds',0))||0;
+let soundOn=read('boring-sound',true)!==false;
+let wrapMode=read('boring-wrap-mode','classic'),fruitMode=read('boring-fruit-mode','classic');
+if(!['classic','chain','row'].includes(wrapMode))wrapMode='classic';if(!['classic','zen','storm'].includes(fruitMode))fruitMode='classic';
+$('#game-count').textContent=String(GAMES.length);
+function updateSoundButton(){$('#sound').textContent='声音 '+(soundOn?'开':'关');$('#sound').setAttribute('aria-pressed',String(soundOn));}
+updateSoundButton();$('#sound').addEventListener('click',()=>{soundOn=!soundOn;persist('boring-sound',soundOn);if(soundOn)unlockSound();updateSoundButton();});
+for(const item of GAMES){
+  const tab=document.createElement('button');tab.className='game-tab';tab.dataset.game=item.id;tab.setAttribute('aria-pressed','false');tab.setAttribute('aria-label',item.name);
+  tab.style.setProperty('--tile',item.color);
+  tab.innerHTML=`<span class="game-thumb">${item.art?`<img src="${item.art}" alt="" loading="lazy">`:`<span class="emoji-icon" aria-hidden="true">${item.icon}</span>`}</span><span class="game-name">${item.name}</span><span class="game-tag">${item.tag}</span>`;
+  tab.addEventListener('click',()=>{saveProgress();select(item.id);history.replaceState(null,'','#'+item.id);start();});$('#game-shelf').append(tab);
+}
+function resize(){
+  const r=canvas.getBoundingClientRect(),old=world;if(!r.width||!r.height)return;
+  world=Math.max(400,r.width/r.height*360);const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);game.width=world;
+  if(old!==world){if(game.status==='running')pause();if(game.kind==='wrap'){game.cells=wrapLayout(world);game.popQueue=[];}if(game.kind==='keys')game.keys=keyboardLayout(world);for(const b of game.balloons??[])b.x=Math.min(b.x,world-45);for(const f of game.fruits??[])f.x=clamp(f.x,35,world-35);if(game.kind==='merge'){const bounds=game.mergeBounds();game.mergeX=world/2;for(const b of game.mergeBalls)b.x=clamp(b.x,bounds.left+b.r,bounds.right-b.r);}}
+  if(game.boss)game.boss.x=Math.min(game.boss.x,world-65);
+}
 new ResizeObserver(resize).observe(canvas);
 function refreshTime(){const total=Math.floor(activeSeconds);$('#time').textContent=total>=60?`${Math.floor(total/60)} 分 ${total%60} 秒`:`${total} 秒`;}
+function saveProgress(){best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);}
 function showOverlay(title,copy,label){$('#overlay-title').textContent=title;$('#overlay-copy').textContent=copy;$('#start').textContent=label;$('#overlay').hidden=false;$('#pause').hidden=true;}
-function select(next){kind=next;game=new Game(kind,world);savedOver=false;const d=descriptions[kind];$('#game-title').textContent=d[0];$('#game-desc').textContent=d[1];$('#controls').textContent=d[3];$('#hint').textContent=d[4]+' P 暂停';$('#screen').classList.toggle('shark',kind==='shark');$('#dino-options').hidden=kind!=='dino';$('#shark-options').hidden=true;$('#lives').hidden=kind!=='shark';$('#announcement').textContent='';canvas.setAttribute('aria-label',d[0]+'，'+d[3]);for(const tab of document.querySelectorAll('.game-tab')){const on=tab.dataset.game===kind;tab.classList.toggle('selected',on);tab.setAttribute('aria-pressed',String(on));}showOverlay(d[2],d[3],'开始玩');scores();resize();}
-function scores(){if(kind==='shark'){$('#lives').textContent='🦈'.repeat(game.hearts);$('#lives').setAttribute('aria-label',`剩余 ${game.hearts} 条命`);}$('#score').textContent=String(Math.floor(game.score)).padStart(5,'0');$('#best').textContent=String(Math.max(Number(best[kind])||0,Math.floor(game.score))).padStart(5,'0');}
-function start(){if(game.status==='paused'){game.status='running';game.held=false;}else{game.start();savedOver=false;}$('#overlay').hidden=true;$('#pause').hidden=false;canvas.focus({preventScroll:true});last=performance.now();}
-function pause(){if(game.status!=='running')return;game.status='paused';game.held=false;game.charge=0;showOverlay('歇一会儿','回来后，接着刚才玩。','继续玩');persist('little-break-seconds',activeSeconds);}
-$('#start').addEventListener('click',start);$('#pause').addEventListener('click',pause);for(const tab of document.querySelectorAll('.game-tab'))tab.addEventListener('click',()=>{persist('little-break-seconds',activeSeconds);select(tab.dataset.game);});
+function select(next){
+  kind=getGame(next)?next:'slack';const d=getGame(kind);game=OFFICE_GAMES.includes(kind)?new OfficeGame(kind,world):new Game(kind,world);game.wrapMode=wrapMode;game.fruitMode=fruitMode;savedOver=false;
+  $('#game-title').textContent=d.name;$('#game-desc').textContent=d.description;$('#game-kicker').textContent=d.tag;$('#controls').textContent=d.controls;$('#hint').textContent=d.hint;
+  $('#screen').className='screen '+kind;$('#dino-options').hidden=kind!=='dino';$('#pause-key').textContent=kind==='keys'?'Esc':'P';$('#lives').hidden=!d.lives;$('#announcement').textContent='';canvas.setAttribute('aria-label',d.name+'，'+d.controls);
+  const artKeys={slack:['office-worker','bragging-boss','office-break'],brag:['bragging-boss','boss-stage','cow-balloon'],monkey:['monkey','monkey-jungle'],duck:['squeeze-duck'],fruit:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],merge:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],pins:['bragging-boss','boss-stage'],shark:['shark','boss-puffer','boss-octopus','boss-crab','sea-reef','sea-ruins','sea-abyss','rock']};
+  preloadArt(artKeys[kind]??[]);
+  for(const tab of document.querySelectorAll('.game-tab')){const on=tab.dataset.game===kind;tab.classList.toggle('selected',on);tab.setAttribute('aria-pressed',String(on));}
+  showOverlay(d.intro,d.controls,'开玩！');updateModes();scores();resize();
+}
+function updateModes(){
+  $('#wrap-modes').hidden=kind!=='wrap';$('#fruit-modes').hidden=kind!=='fruit';
+  for(const b of document.querySelectorAll('[data-wrap-mode]'))b.setAttribute('aria-pressed',String(b.dataset.wrapMode===wrapMode));
+  for(const b of document.querySelectorAll('[data-fruit-mode]'))b.setAttribute('aria-pressed',String(b.dataset.fruitMode===fruitMode));
+  $('#lives').hidden=!getGame(kind).lives||(kind==='fruit'&&fruitMode!=='classic');
+}
+for(const button of document.querySelectorAll('[data-wrap-mode]'))button.addEventListener('click',()=>{wrapMode=button.dataset.wrapMode;persist('boring-wrap-mode',wrapMode);game.wrapMode=wrapMode;game.popQueue=[];for(const cell of game.cells)cell.queued=false;updateModes();canvas.focus({preventScroll:true});});
+for(const button of document.querySelectorAll('[data-fruit-mode]'))button.addEventListener('click',()=>{saveProgress();fruitMode=button.dataset.fruitMode;persist('boring-fruit-mode',fruitMode);select('fruit');start();});
+function scores(){
+  const d=getGame(kind);if(d.lives){const lives=$('#lives');lives.textContent=d.lives.repeat(Math.max(0,game.hearts));lives.setAttribute('aria-label',`剩余 ${game.hearts} 次机会`);}
+  $('#score').textContent=String(Math.floor(game.score)).padStart(5,'0');$('#best').textContent=String(Math.max(Number(best[kind])||0,Math.floor(game.score))).padStart(5,'0');
+}
+function start(){
+  if(soundOn)unlockSound();if(game.status==='paused'){game.status='running';game.held=false;}else{game.start();savedOver=false;}
+  $('#overlay').hidden=true;$('#pause').hidden=false;canvas.focus({preventScroll:true});last=performance.now();scores();
+  $('#screen').scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function pause(){if(game.status!=='running')return;game.status='paused';game.held=false;game.charge=0;showOverlay('歇一会儿','放心，老板也暂停了。','接着玩');saveProgress();scores();}
+$('#start').addEventListener('click',start);$('#pause').addEventListener('click',pause);
+$('#choose-game').addEventListener('click',()=>{pause();$('#game-shelf').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
 for(const button of document.querySelectorAll('.character'))button.addEventListener('click',()=>{character=Number(button.dataset.char);for(const b of document.querySelectorAll('.character')){const on=b===button;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}canvas.focus({preventScroll:true});});
 let pointer=null,keyDown=false;
-canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();if(game.status!=='running')return;pointer=e.pointerId;canvas.setPointerCapture(pointer);canvas.focus({preventScroll:true});game.press();});
+function point(e){const r=canvas.getBoundingClientRect();return {x:clamp((e.clientX-r.left)/r.width*world,0,world),y:clamp((e.clientY-r.top)/r.height*360,0,360)};}
+canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();if(game.status!=='running')return;pointer=e.pointerId;canvas.setPointerCapture(pointer);canvas.focus({preventScroll:true});game.press(point(e));});
+canvas.addEventListener('pointermove',e=>{if(e.isPrimary&&game.status==='running')game.move?.(point(e));});
 function releasePointer(e){if(e.pointerId!==pointer)return;game.release();pointer=null;}
 canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('pointercancel',()=>{game.held=false;game.charge=0;pointer=null;});canvas.addEventListener('lostpointercapture',()=>{if(pointer!==null){game.held=false;game.charge=0;pointer=null;}});
-window.addEventListener('keydown',e=>{if(e.code==='KeyP'&&!e.repeat){if(game.status==='running')pause();else if(game.status==='paused')start();return;}if(!['Space','ArrowUp'].includes(e.code))return;if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();if(e.repeat||keyDown)return;keyDown=true;if(game.status==='running')game.press();else start();});
-window.addEventListener('keyup',e=>{if(['Space','ArrowUp'].includes(e.code)){keyDown=false;game.release();}});window.addEventListener('blur',()=>{keyDown=false;pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('pagehide',()=>persist('little-break-seconds',activeSeconds));
+window.addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat){if(game.status==='running')pause();else if(game.status==='paused')start();return;}if(kind==='keys'&&game.status==='running'&&/^[a-z]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.isComposing&&document.activeElement===canvas){e.preventDefault();game.tapKey(null,e.key);return;}if(e.code==='KeyP'&&!e.repeat){if(game.status==='running')pause();else if(game.status==='paused')start();return;}if(!['Space','ArrowUp'].includes(e.code))return;if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();if(e.repeat||keyDown)return;keyDown=true;if(game.status==='running')game.press();else start();});
+window.addEventListener('keyup',e=>{if(['Space','ArrowUp'].includes(e.code)){keyDown=false;game.release();}});
+window.addEventListener('blur',()=>{keyDown=false;pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('pagehide',saveProgress);
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
 function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
 function line(x,y,x2,y2,c,width=1){ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();}
@@ -36,7 +85,35 @@ function drawDino(){const dark=Math.floor(game.t/32)%2===1;rect(0,0,world,360,da
 function drawBird(){rect(0,0,world,360,'#f3f5f2');for(let i=0;i<5;i++)cloud(((i*230+170-game.t*13)%(world+250)+world+250)%(world+250),65+(i%3)*35,'#d7dfd2');line(0,333,world,333,'#c1cdb9');for(let i=0;i<world/32;i++)rect(i*32,340,16,2,'#e2e7df');for(const o of game.obstacles){if(o.dead)continue;const top=o.gap-79,bottom=o.gap+79;if(!drawArt(ctx,'pipe-top',o.x-5,0,o.w+10,top)){rect(o.x,0,o.w,top,'#8fa18a');rect(o.x+5,0,6,top,'#a3b19e');rect(o.x-5,top-16,o.w+10,16,'#788d73');}if(!drawArt(ctx,'pipe-bottom',o.x-5,bottom,o.w+10,333-bottom)){rect(o.x,bottom,o.w,333-bottom,'#8fa18a');rect(o.x+5,bottom,6,333-bottom,'#a3b19e');rect(o.x-5,bottom,o.w+10,16,'#788d73');}}
     const y=game.y;ctx.save();ctx.translate(100,y);ctx.rotate(clamp(game.v/1500,-.3,.5));if(!drawArt(ctx,'bird',-20,-17,48,34)){ellipse(0,0,19,15,'#bda15b');ellipse(-5,5+Math.sin(game.t*22)*3,10,6,'#dacc9f');rect(14,0,13,6,'#9a7352');circle(9,-6,6,'#fafafa');circle(11,-6,2.5,'#384237');line(3,-15,15,-12,'#4b513d',2);}ctx.restore();
     if(game.held&&game.cooldown<=0&&game.status==='running'){ctx.strokeStyle='#a89458';ctx.lineWidth=3;ctx.beginPath();ctx.arc(100,y,28,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(game.charge/.85,0,1));ctx.stroke();if(game.charge>=.32)text('松手！',100,y-40,'#8b7948',13);}if(game.status==='running'){const ready=game.cooldown<=0;text(ready?'冲击波就绪':`冷却 ${game.cooldown.toFixed(1)}s`,world-80,330,ready?'#677d5b':'#90988a',12);}}
-function draw(){const sx=canvas.width/world,sy=canvas.height/360;ctx.setTransform(sx,0,0,sy,0,0);ctx.save();if(game.shake>0)ctx.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);if(kind==='bird')drawBird();else if(kind==='dino')drawDino();else drawShark(ctx,game,world);for(const w of game.waves){ctx.strokeStyle=kind==='shark'?`rgba(222,254,255,${Math.max(0,w.life*2)})`:`rgba(166,151,86,${Math.max(0,w.life*1.8)})`;ctx.lineWidth=5;ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;ctx.beginPath();ctx.arc(w.x,w.y,w.r*.8,0,Math.PI*2);ctx.stroke();}for(const p of game.particles){ctx.globalAlpha=clamp(p.life,0,1);if(kind==='shark'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.PI/4+game.t);rect(-p.size/2,-p.size/2,p.size,p.size,p.color);ctx.restore();}else rect(p.x,p.y,p.size,p.size,p.color);}ctx.globalAlpha=1;if(game.toastTimer>0)text(game.toast,world/2,65,kind==='shark'?'#e8fbff':'#79836c',17);ctx.restore();}
-function frame(now){const dt=Math.min((now-last)/1000,.05)||0;last=now;const running=game.status==='running';game.update(dt);if(running){activeSeconds+=dt;saveClock+=dt;if(saveClock>=3){persist('little-break-seconds',activeSeconds);saveClock=0;}scores();refreshTime();}if(game.status==='over'&&!savedOver){savedOver=true;best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);const msg=kind==='bird'?'小鸟撞晕了，柱子还挺结实。':kind==='dino'?'没关系，下次多打两个喷嚏。':'肚子还没吃饱呢。';showOverlay('再来一局？',`${msg} 本局 ${Math.floor(game.score)} 分。`,'再玩一次');$('#announcement').textContent=`游戏结束，本局 ${Math.floor(game.score)} 分。`;}
-  const stage=Math.floor(game.t/25)+1;$('#level').textContent=kind==='bird'?`拆迁中 · 第 ${stage} 段`:kind==='dino'?`${Math.floor(game.t/32)%2?'月亮值班':'太阳值班'} · 第 ${stage} 段`:game.boss?`Boss · ${SEA_BOSSES[game.boss.kind].name}`:`${seaStage(game.sea).name} · 第 ${game.sea+1} 站`;game.events.length=0;draw();requestAnimationFrame(frame);}
-select(location.hash==='#dino'?'dino':location.hash==='#bird'?'bird':'shark');refreshTime();requestAnimationFrame(frame);
+function draw(){
+  ctx.setTransform(canvas.width/world,0,0,canvas.height/360,0,0);ctx.save();
+  if(game.shake>0)ctx.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
+  if(OFFICE_GAMES.includes(kind))drawOffice(ctx,game,world);else if(kind==='bird')drawBird();else if(kind==='dino')drawDino();else drawShark(ctx,game,world);
+  for(const w of game.waves){ctx.strokeStyle=kind==='shark'?`rgba(222,254,255,${Math.max(0,w.life*2)})`:`rgba(255,245,198,${Math.max(0,w.life*2.5)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,Math.PI*2);ctx.stroke();}
+  for(const p of game.particles){ctx.globalAlpha=clamp(p.life*1.8,0,1);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(game.t+p.x*.01);if(kind==='fruit')ellipse(0,0,p.size*.5,p.size*.8,p.color);else rect(-p.size/2,-p.size/2,p.size,p.size,p.color);ctx.restore();}
+  ctx.globalAlpha=1;
+  if(game.toastTimer>0){ctx.font='700 15px "PingFang SC",sans-serif';ctx.textAlign='center';const width=Math.min(world-40,ctx.measureText(game.toast).width+25);ctx.fillStyle=kind==='shark'?'#104e7bcc':'#fff9e9ed';ctx.beginPath();ctx.roundRect(world/2-width/2,46,width,30,9);ctx.fill();text(game.toast,world/2,66,kind==='shark'?'#e8fbff':'#435369',world<500?12:14);}
+  ctx.restore();
+}
+function level(){
+  if(kind==='slack')return game.bossPhase==='away'?`第 ${game.round} 次摸鱼 · 老板不在`:game.bossPhase==='warning'?'脚步声，快装忙！':'老板正在盯梢';
+  if(kind==='brag')return `第 ${game.round} 场大饼发布会`;
+  if(kind==='monkey')return `第 ${game.round} 波 · 打爆 ${game.popped} 个`;
+  if(kind==='wrap')return `第 ${game.sheet} 张 · 想捏多久都行`;
+  if(kind==='duck')return `已经嘎了 ${game.duckCount} 声 · 鸭力释放`;
+  if(kind==='keys')return `敲掉 ${game.popped} 个班味`;
+  if(kind==='fruit')return `${fruitMode==='classic'?'经典忍者':fruitMode==='zen'?'纯解压':'水果暴雨'} · 切开 ${game.popped} 颗`;
+  if(kind==='merge')return `合出 ${game.melonCount} 个大西瓜`;
+  if(kind==='pins')return `第 ${game.round} 张大饼 · 还差 ${game.pinsLeft} 针`;
+  if(kind==='bird')return `拆迁中 · 第 ${Math.floor(game.t/25)+1} 段`;
+  if(kind==='dino')return `${Math.floor(game.t/32)%2?'月亮值班':'太阳值班'} · 第 ${Math.floor(game.t/25)+1} 段`;
+  return game.boss?`Boss · ${SEA_BOSSES[game.boss.kind].name}`:`${seaStage(game.sea).name} · 第 ${game.sea+1} 站`;
+}
+function frame(now){
+  const dt=Math.min((now-last)/1000,.05)||0;last=now;const running=game.status==='running';game.update(dt);
+  if(running){activeSeconds+=dt;saveClock+=dt;if(saveClock>=3){saveProgress();saveClock=0;}scores();refreshTime();}
+  if(game.status==='over'&&!savedOver){savedOver=true;best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);showOverlay('再来一把？',`${getGame(kind).end} 本局 ${Math.floor(game.score)} 分。`,'再玩！');$('#announcement').textContent=`游戏结束，本局 ${Math.floor(game.score)} 分。`;}
+  $('#level').textContent=level();
+  for(const event of new Set(game.events))sound(event,soundOn);game.events.length=0;draw();requestAnimationFrame(frame);
+}
+select(location.hash.slice(1));refreshTime();requestAnimationFrame(frame);

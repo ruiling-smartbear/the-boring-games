@@ -48,6 +48,78 @@
       "transparent": false,
       "prompt": "Use case: stylized-concept. Production 2D casual browser game illustration, original cute doodle cartoon, rounded shapes, soft cel shading, clean thick dark-navy outlines, playful sleepy expression, restrained polished detail, clear silhouette legible at 80 pixels. No text, no logo, no watermark. BACKGROUND ONLY, very wide horizontal underwater seascape for side-scrolling swimming game, aspect ratio 8:3. Stage three dreamy midnight-blue deep sea: luminous cyan plankton, soft aqua bioluminescent small mushrooms and rounded cave rock silhouettes confined to bottom edge and far sides, subtle blue caustic light, charming not scary. Center 75 percent open navy ocean blue for readable gameplay. Flat side view, no characters, no fish, no jellyfish, no text, no purple. Full bleed.",
       "file": "art/sea-abyss-v1.png"
+    },
+    {
+      "key": "cow-balloon",
+      "file": "art/cow-balloon-v1.png",
+      "prompt": "Use case: stylized-concept. Single original silly cow-shaped foil helium party balloon, entire chubby inflated cow body in side/three-quarter view facing LEFT, four tiny stubby inflated balloon legs, small cream horns, silly smug slightly crossed eyes, cream-white body with large round black spots, oversized pink muzzle, tiny orange necktie. Clearly a cow-shaped glossy inflated foil balloon rather than a living cow: visible rounded sealed seams, pillowy shapes, bright glossy highlights. Thick dark navy cartoon outlines, rounded expressive polished 2D cel-shaded casual browser-game style consistent with goofy office-game assets. Readable cow-shaped party-balloon silhouette at 90 pixels wide. Entire isolated cow balloon with transparent margins and genuine transparent background. No string, no scenery, no floor, no text, no letters, no logos, no watermark.",
+      "transparent": true
+    },
+    {
+      "key": "squeeze-duck",
+      "file": "art/squeeze-duck-v1.png",
+      "prompt": "Use case: stylized-concept. Production sprite asset for an original silly stress-relief browser arcade game. Single adorable chunky golden-yellow rubber duck toy, side or three-quarter view facing RIGHT, big comical half-lidded slightly crossed eyes, tiny coral-orange beak, glossy soft rubber, little wings, squishable round belly, clean bold dark-navy ink outlines, rounded expressive 2D cel-shaded cartoon consistent with cheerful early-web casual-game art. Entire isolated duck with comfortable transparent margins. Genuine transparent background, no water, no floor, no shadow patch, no scenery, no text, no logos, no watermark.",
+      "transparent": true
+    },
+    {
+      "key": "fruit-watermelon",
+      "file": "art/fruit-watermelon-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Original humorous casual browser-game sprite illustration. Cute chunky rounded 2D cartoon, thick dark-navy ink outlines, vivid juicy colors, soft cel-shaded highlights, funny expressive face, very readable silhouette at small size. No text, no logos, no watermark. One whole round green striped watermelon with a tiny goofy cross-eyed smiling face, not sliced, tiny stem with one tiny leaf. Entire isolated fruit and comfortable transparent margins. Genuine transparent background. No other fruit, no scene, no floor or shadow patch."
+    },
+    {
+      "key": "fruit-orange",
+      "file": "art/fruit-orange-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Original humorous casual browser-game sprite illustration. Cute chunky rounded 2D cartoon, thick dark-navy ink outlines, vivid juicy colors, soft cel-shaded highlights, funny expressive face, very readable silhouette at small size. No text, no logos, no watermark. One whole juicy round orange, small green leaf at stem, tiny goofy eyes and smiling face. Entire isolated fruit and comfortable transparent margins. Genuine transparent background. No other fruit, no scene, no floor or shadow patch."
+    },
+    {
+      "key": "fruit-strawberry",
+      "file": "art/fruit-strawberry-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Original humorous casual browser-game sprite illustration. Cute chunky rounded 2D cartoon, thick dark-navy ink outlines, vivid juicy colors, soft cel-shaded highlights, funny expressive face, very readable silhouette at small size. No text, no logos, no watermark. One whole plump red strawberry with green leafy crown, little yellow seeds and funny expressive eyes with a goofy grin. Entire isolated fruit and comfortable transparent margins. Genuine transparent background. No other fruit, no scene, no floor or shadow patch."
+    },
+    {
+      "key": "fruit-kitchen",
+      "file": "art/fruit-kitchen-v1.png",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. BACKGROUND ONLY for original playful casual browser fruit-slicing game. Very wide horizontal 8:3 cartoon fruit-juice shack kitchen, rounded 2D hand-inked shapes with thick dark-navy outlines and cheerful warm cel shading. Apricot/coral walls, teal canopy edges at far top sides, wooden countertop confined only to very bottom edge, soft sunny light, small fruit crates at far corners. Center 75 percent uncluttered open pale-peach backdrop for flying fruit gameplay. No text, no people, no floating fruit in center, no logos or watermark, full bleed."
+    },
+    {
+      "key": "office-worker",
+      "file": "art/office-worker-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. Single sleepy cute round office worker wearing a sunny yellow hoodie and teal headset, seated torso front facing, holding one tiny pink fish in hands at chest level. Half-lidded mischievous eyes, soft cheeks, goofy little grin, compact chibi proportions. Entire upper body including hands isolated, comfortable transparent margins, genuine transparent background. No desk, no scenery, no additional characters."
+    },
+    {
+      "key": "bragging-boss",
+      "file": "art/bragging-boss-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. Single smug round cartoon company boss, ridiculous large pompadour, tiny moustache, blue blazer with bright red tie, puffed cheeks as if blowing hot air, exaggerated proud eyebrows. Full upper body front facing with one hand pointing upward and the other on hip, goofy rather than threatening. Isolated complete silhouette with transparent margins, genuine transparent background. No stage, no speech bubble, no scenery, no extra characters."
+    },
+    {
+      "key": "monkey",
+      "file": "art/monkey-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. Single cute manic little cartoon monkey wearing a red headband, side or three-quarter view facing RIGHT, full body with curled tail and big eager eyes, holding a short harmless wooden toy blowdart tube to its mouth with both hands. Happy cheeky expression and very round forms. Entire isolated character with transparent margins, genuine transparent background. No balloons, no jungle, no projectiles, no scenery."
+    },
+    {
+      "key": "office-break",
+      "file": "art/office-break-v1.png",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. BACKGROUND ONLY: very wide horizontal 8:3 casual cartoon office seen from front/slight side, mint-green walls, a wide salmon-colored desk foreground confined to bottom edge, a corkboard far left and plant far right, little stacked paperwork and coffee confined to extreme side edges, pleasant afternoon light. Central 65 percent remains clear open mint wall and uncluttered space for player overlays. No people, no animals, no text, no screen text, no UI. Full bleed 2D game background."
+    },
+    {
+      "key": "boss-stage",
+      "file": "art/boss-stage-v1.png",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. BACKGROUND ONLY: very wide horizontal 8:3 absurd corporate presentation theatre, warm peach walls, dark teal theatre curtains framing far corners, warm small spotlight beams, a low rounded wooden stage floor along bottom edge, tiny decorative podium at far left edge and plant far right. Central 70 percent clear open peach background for balloon-target gameplay and boss character overlay. No people, no balloons, no text, no logos, no UI. Full bleed 2D game background."
+    },
+    {
+      "key": "monkey-jungle",
+      "file": "art/monkey-jungle-v1.png",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. BACKGROUND ONLY: very wide horizontal 8:3 sunny tropical cartoon jungle for side-view balloon-popping arcade game, bright cyan blue sky center, playful rounded palm fronds and curling vines only at far left/right edges, lush green grass confined to low bottom edge, small puffy white clouds toward top corners. Central 70 percent clear cyan air for colored balloon targets. No people, no animals, no balloons, no text, no UI. Full bleed 2D game background."
     }
   ]
 }

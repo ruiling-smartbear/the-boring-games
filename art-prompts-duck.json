@@ -1,0 +1,11 @@
+{
+  "mode": "built-in image_gen",
+  "assets": [
+    {
+      "key": "squeeze-duck",
+      "file": "dist/art/squeeze-duck-v1.png",
+      "prompt": "Use case: stylized-concept. Production sprite asset for an original silly stress-relief browser arcade game. Single adorable chunky golden-yellow rubber duck toy, side or three-quarter view facing RIGHT, big comical half-lidded slightly crossed eyes, tiny coral-orange beak, glossy soft rubber, little wings, squishable round belly, clean bold dark-navy ink outlines, rounded expressive 2D cel-shaded cartoon consistent with cheerful early-web casual-game art. Entire isolated duck with comfortable transparent margins. Genuine transparent background, no water, no floor, no shadow patch, no scenery, no text, no logos, no watermark.",
+      "transparent": true
+    }
+  ]
+}

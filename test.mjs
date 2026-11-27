@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import {Game} from './dist/core.js';
 import {SEA_BOSSES,seaStage} from './dist/sea.js';
+import {OfficeGame} from './dist/office-core.js';
+import {GAMES} from './dist/catalog.js';
+import {ART} from './dist/assets.js';
+import {existsSync} from 'node:fs';
 const step=(g,seconds)=>{for(let i=0;i<seconds*60;i++)g.update(1/60);};
 const bird=new Game('bird',600,()=>.5);bird.start();bird.obstacles.push({type:'pipe',x:190,w:46,gap:180});bird.press();step(bird,.5);bird.release();assert.equal(bird.status,'running');assert.equal(bird.obstacles[0].dead,true);assert.ok(bird.score>=2);assert.ok(bird.cooldown>0);assert.equal(bird.waves.length,1);
 const cooldown=bird.cooldown;bird.press();step(bird,.1);bird.release();assert.ok(bird.cooldown<cooldown);assert.equal(bird.waves.length,1);
@@ -42,3 +46,41 @@ snack.obstacles.push({type:'fish',species:1,x:100,y:180,w:23,h:17});snack.update
 assert.equal(snack.bites.length,1);assert.equal(snack.popups[0].text,'+20');assert.ok(snack.bite>0);
 step(snack,.9);assert.equal(snack.bites.length,0);assert.equal(snack.popups.length,0);
 console.log('Passed: three boss victories, warning timing, unique attacks, endless stages, life recovery, eating effects, shockwave, pause, collisions and restart.');
+
+const worker=new OfficeGame('slack',960,()=>.5);worker.start();worker.press();step(worker,2.6);assert.ok(worker.score>20);worker.release();step(worker,2);assert.equal(worker.hearts,3);assert.equal(worker.bossPhase,'watch');worker.press();step(worker,.65);assert.equal(worker.hearts,2);assert.equal(worker.bossPhase,'away');worker.release();
+worker.status='paused';const workSnapshot=[worker.t,worker.score,worker.phaseClock];step(worker,3);assert.deepEqual([worker.t,worker.score,worker.phaseClock],workSnapshot);worker.start();assert.equal(worker.hearts,3);assert.equal(worker.score,0);
+
+const boasts=new OfficeGame('brag',500,()=>.5);boasts.start();boasts.spawn=100;boasts.balloons=[];
+boasts.balloons.push({x:180,y:150,r:40,color:'#f00',label:'马上加薪',speed:0,age:1,phase:0});boasts.press({x:20,y:20});assert.equal(boasts.score,0);boasts.press({x:180,y:150});assert.equal(boasts.popped,1);assert.ok(boasts.score>0);boasts.press({x:180,y:150});assert.equal(boasts.popped,1);boasts.release();
+for(let i=0;i<9;i++){boasts.balloons.push({x:180,y:150,r:40,color:'#f00',label:'十倍增长',speed:0,age:1,phase:0});boasts.press({x:180,y:150});boasts.release();}assert.equal(boasts.round,2);assert.ok(boasts.toast.includes('蒸发'));
+
+const monkey=new OfficeGame('monkey',600,()=>.5);monkey.start();monkey.spawn=100;
+monkey.balloons=[170,210,250].map(x=>({x,y:259,r:22,hp:1,color:'#f00',speed:0,phase:0,age:0}));monkey.press();step(monkey,.3);monkey.release();assert.equal(monkey.popped,3);assert.ok(monkey.score>=30);assert.equal(monkey.hearts,5);
+const gold=new OfficeGame('monkey',600,()=>.5);gold.start();gold.spawn=100;gold.balloons=[{x:190,y:259,r:25,hp:2,tough:true,color:'#ff0',speed:0,phase:0,age:0}];gold.press();gold.release();step(gold,.23);assert.equal(gold.balloons[0].hp,1);assert.equal(gold.popped,0);gold.press();gold.release();step(gold,.23);assert.equal(gold.popped,1);
+
+for(const width of [400,960]){
+  const paper=new OfficeGame('wrap',width,()=>.5);paper.start();const first=paper.cells[0];paper.press({x:first.x,y:first.y});paper.release();assert.equal(paper.score,1);paper.press({x:first.x,y:first.y});paper.release();assert.equal(paper.score,1);
+  const count=paper.cells.length;for(const cell of paper.cells){if(!cell.popped){paper.press({x:cell.x,y:cell.y});paper.release();}}
+  assert.equal(paper.score,count+20);step(paper,.8);assert.equal(paper.sheet,2);assert.ok(paper.cells.every(c=>!c.popped));assert.equal(paper.status,'running');assert.ok(paper.cells.every(c=>c.x-c.r>=0&&c.x+c.r<=width));
+}
+console.log('Passed: safe/caught slacking, paused clocks, boss-balloon hits and combos, monkey piercing, armored balloons, wrap drag targets, infinite sheet refill and narrow layouts.');
+
+for(const width of [400,960])for(const mode of ['chain','row']){
+  const sheet=new OfficeGame('wrap',width,()=>.5);sheet.wrapMode=mode;sheet.start();const first=sheet.cells[0];sheet.press(first);sheet.release();step(sheet,.5);assert.ok(sheet.score>=3);assert.ok(sheet.popQueue.length===0);assert.equal(sheet.status,'running');if(mode==='row')assert.ok(sheet.cells.filter(c=>c.y===first.y).every(c=>c.popped));
+}
+const duck=new OfficeGame('duck',400,()=>.5);duck.start();duck.press();step(duck,.9);duck.release();assert.equal(duck.duckCount,1);assert.equal(duck.miniDucks.length,7);assert.ok(duck.score>=35);assert.ok(duck.events.includes('quack'));step(duck,1.5);assert.equal(duck.miniDucks.length,0);
+const keyboard=new OfficeGame('keys',400,()=>.5);keyboard.start();keyboard.tapKey(null,'a');assert.equal(keyboard.popped,1);assert.ok(keyboard.keys.find(k=>k.label==='A').pulse>0);keyboard.press();keyboard.release();assert.ok(keyboard.score>=7);assert.ok(keyboard.keys.every(k=>k.pulse>0));step(keyboard,.2);assert.ok(keyboard.keys.every(k=>k.pulse===0));
+
+const ninja=new OfficeGame('fruit',600,()=>.5);ninja.start();ninja.spawn=100;ninja.fruits=[160,240].map((x,i)=>({x,y:180,r:30,species:i,bomb:false,vx:0,vy:0,angle:0,spin:0,entered:true}));ninja.press({x:100,y:180});ninja.move({x:300,y:180});ninja.release();assert.equal(ninja.popped,2);assert.equal(ninja.cuts.length,4);assert.equal(ninja.combo,2);assert.ok(ninja.score>=30);
+ninja.fruits=[{x:200,y:180,r:28,bomb:true,vx:0,vy:0,angle:0,spin:0,entered:true}];ninja.slice({x:150,y:180},{x:250,y:180});assert.equal(ninja.hearts,2);assert.ok(ninja.events.includes('blast'));
+for(const mode of ['zen','storm']){const chill=new OfficeGame('fruit',400,()=>0);chill.fruitMode=mode;chill.start();step(chill,12);assert.equal(chill.hearts,3);assert.equal(chill.status,'running');assert.ok(chill.fruits.every(f=>!f.bomb));}
+
+for(const width of [400,960]){
+  const bowl=new OfficeGame('merge',width,()=>.5);bowl.start();bowl.mergeBalls=[{x:width/2-9,y:280,r:12,level:0,vx:0,vy:0,age:1},{x:width/2+9,y:280,r:12,level:0,vx:0,vy:0,age:1}];bowl.update(.016);assert.equal(bowl.mergeBalls.length,1);assert.equal(bowl.mergeBalls[0].level,1);assert.ok(bowl.score>0);step(bowl,2);assert.ok(bowl.mergeBalls[0].y+bowl.mergeBalls[0].r<=332);
+  bowl.mergeBalls=[{x:width/2,y:75,r:55,level:6,vx:0,vy:0,age:4}];bowl.mergeDanger=1.99;bowl.update(.02);assert.equal(bowl.status,'over');
+}
+const wheel=new OfficeGame('pins',600,()=>.5);wheel.start();wheel.pins=[];wheel.pinsLeft=1;wheel.press();step(wheel,.25);assert.equal(wheel.round,2);assert.ok(wheel.score>=100);
+const collisionWheel=new OfficeGame('pins',600,()=>.5);collisionWheel.start();collisionWheel.pins=[Math.PI/2-.165];collisionWheel.press();step(collisionWheel,.2);assert.equal(collisionWheel.hearts,2);assert.equal(collisionWheel.pinsLeft,6);assert.equal(collisionWheel.round,1);
+assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,12);
+for(const path of Object.values(ART))if(path)assert.ok(existsSync(new URL('dist/'+path,import.meta.url)),path);
+console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 12 distinct games and all artwork paths.');

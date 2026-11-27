@@ -1,0 +1,41 @@
+{
+  "mode": "built-in image_gen",
+  "assets": [
+    {
+      "key": "office-worker",
+      "file": "dist/art/office-worker-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. Single sleepy cute round office worker wearing a sunny yellow hoodie and teal headset, seated torso front facing, holding one tiny pink fish in hands at chest level. Half-lidded mischievous eyes, soft cheeks, goofy little grin, compact chibi proportions. Entire upper body including hands isolated, comfortable transparent margins, genuine transparent background. No desk, no scenery, no additional characters."
+    },
+    {
+      "key": "bragging-boss",
+      "file": "dist/art/bragging-boss-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. Single smug round cartoon company boss, ridiculous large pompadour, tiny moustache, blue blazer with bright red tie, puffed cheeks as if blowing hot air, exaggerated proud eyebrows. Full upper body front facing with one hand pointing upward and the other on hip, goofy rather than threatening. Isolated complete silhouette with transparent margins, genuine transparent background. No stage, no speech bubble, no scenery, no extra characters."
+    },
+    {
+      "key": "monkey",
+      "file": "dist/art/monkey-v1.png",
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. Single cute manic little cartoon monkey wearing a red headband, side or three-quarter view facing RIGHT, full body with curled tail and big eager eyes, holding a short harmless wooden toy blowdart tube to its mouth with both hands. Happy cheeky expression and very round forms. Entire isolated character with transparent margins, genuine transparent background. No balloons, no jungle, no projectiles, no scenery."
+    },
+    {
+      "key": "office-break",
+      "file": "dist/art/office-break-v1.png",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. BACKGROUND ONLY: very wide horizontal 8:3 casual cartoon office seen from front/slight side, mint-green walls, a wide salmon-colored desk foreground confined to bottom edge, a corkboard far left and plant far right, little stacked paperwork and coffee confined to extreme side edges, pleasant afternoon light. Central 65 percent remains clear open mint wall and uncluttered space for player overlays. No people, no animals, no text, no screen text, no UI. Full bleed 2D game background."
+    },
+    {
+      "key": "boss-stage",
+      "file": "dist/art/boss-stage-v1.png",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. BACKGROUND ONLY: very wide horizontal 8:3 absurd corporate presentation theatre, warm peach walls, dark teal theatre curtains framing far corners, warm small spotlight beams, a low rounded wooden stage floor along bottom edge, tiny decorative podium at far left edge and plant far right. Central 70 percent clear open peach background for balloon-target gameplay and boss character overlay. No people, no balloons, no text, no logos, no UI. Full bleed 2D game background."
+    },
+    {
+      "key": "monkey-jungle",
+      "file": "dist/art/monkey-jungle-v1.png",
+      "transparent": false,
+      "prompt": "Use case: stylized-concept. Asset for original humorous browser arcade game. Rounded expressive 2D cel-shaded cartoon, chunky dark-navy ink outlines, warm saturated colors, polished but delightfully silly early-web casual-game illustration. Easy-to-read silhouette at small size, no text, no logos, no watermark. BACKGROUND ONLY: very wide horizontal 8:3 sunny tropical cartoon jungle for side-view balloon-popping arcade game, bright cyan blue sky center, playful rounded palm fronds and curling vines only at far left/right edges, lush green grass confined to low bottom edge, small puffy white clouds toward top corners. Central 70 percent clear cyan air for colored balloon targets. No people, no animals, no balloons, no text, no UI. Full bleed 2D game background."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "mode": "built-in image_gen",
+  "assets": [
+    {
+      "key": "cow-balloon",
+      "file": "dist/art/cow-balloon-v1.png",
+      "prompt": "Use case: stylized-concept. Single original silly cow-shaped foil helium party balloon, entire chubby inflated cow body in side/three-quarter view facing LEFT, four tiny stubby inflated balloon legs, small cream horns, silly smug slightly crossed eyes, cream-white body with large round black spots, oversized pink muzzle, tiny orange necktie. Clearly a cow-shaped glossy inflated foil balloon rather than a living cow: visible rounded sealed seams, pillowy shapes, bright glossy highlights. Thick dark navy cartoon outlines, rounded expressive polished 2D cel-shaded casual browser-game style consistent with goofy office-game assets. Readable cow-shaped party-balloon silhouette at 90 pixels wide. Entire isolated cow balloon with transparent margins and genuine transparent background. No string, no scenery, no floor, no text, no letters, no logos, no watermark.",
+      "transparent": true
+    }
+  ]
+}
