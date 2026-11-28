@@ -1,5 +1,6 @@
 export const GAMES=[
-  {id:'walkhuman',name:'狗遛人',tag:'四狗拉人比赛',art:'art/moyu-dog-icon.svg',icon:'🐕',color:'#bed3b4',description:'',intro:'狗遛人',controls:'选犬种上场 · WASD / 拖动 · 空格冲刺',hint:'柴犬均衡、柯基省体力、哈士奇冲得快但费劲、贵宾稳、腊肠长身短腿。四只狗各拉一位人，按小地图顺序打卡四处。长椅附近停下恢复体力，绕开水坑。所有对手实际寻路和跑完全程，按到达先后排名。',end:'遛完了。'},
+  {id:'tanghulu',name:'万物糖葫芦',tag:'什么都能串',art:'art/moyu-tanghulu-icon.svg',icon:'🍡',color:'#e7bd9c',description:'',intro:'万物糖葫芦',controls:'选材料串串 · 熬糖 · 转串裹糖 · 扇凉',hint:'每根最多七件。换一盘选玩具和卡带，也可输入自带材料。糖熬到绿色区关火，按住转串裹匀，再扇凉装袋。空格操作、回车下一步、N 换盘、退格撤一颗。',end:'再串一根。'},
+  {id:'walkhuman',name:'遛狗',tag:'四狗拉人比赛',art:'art/moyu-dog-icon.svg',icon:'🐕',color:'#bed3b4',description:'',intro:'遛狗',controls:'选犬种上场 · WASD / 拖动 · 空格冲刺',hint:'柴犬均衡、柯基省体力、哈士奇冲得快但费劲、贵宾稳、腊肠长身短腿。四只狗各拉一位人，按小地图顺序打卡四处。长椅附近停下恢复体力，绕开水坑。所有对手实际寻路和跑完全程，按到达先后排名。',end:'遛完了。'},
   {id:'tiles2048',name:'纸片2048',tag:'再合一块',art:'art/moyu-2048-icon.svg',icon:'🔢',color:'#dacba7',description:'',intro:'纸片2048',controls:'方向键 / WASD · 滑动合并',hint:'相同数字合并。只有有效移动才生成新块，可以撤销一步。合到2048后仍可继续。',end:'棋盘满了。'},
   {id:'pizza',name:'吹牛烤披萨',tag:'把大饼烤熟',art:'art/moyu-pizza-icon.svg',icon:'🍕',color:'#e6c394',description:'',intro:'吹牛烤披萨',controls:'画轮廓 → 撒料 → 入炉 → 按住吹牛加火',hint:'画出闭合饼皮，至少撒六份料再入炉。按住空格或吹牛按钮加火，松开降温；火候条进绿区出炉，太早夹生，过头会糊。',end:'再烤一张。'},
   {id:'guesswho',name:'帘子后是谁',tag:'鞋子会骗人',art:'art/moyu-guess-icon.svg',icon:'🎭',color:'#bdc9b2',description:'猜人，掀帘。',intro:'帘子后是谁',controls:'点左 / 右 · 1 / 2 选择',hint:'选帅哥或美女。露出的鞋子和衣服不代表年龄；结果在选择前就已确定，揭晓后再猜下一轮。',end:'再猜。'},

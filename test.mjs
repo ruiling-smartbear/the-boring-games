@@ -81,7 +81,7 @@ for(const width of [400,960]){
 }
 const wheel=new OfficeGame('pins',600,()=>.5);wheel.start();wheel.pins=[];wheel.pinsLeft=1;wheel.press();step(wheel,.25);assert.equal(wheel.round,2);assert.ok(wheel.score>=100);
 const collisionWheel=new OfficeGame('pins',600,()=>.5);collisionWheel.start();collisionWheel.pins=[Math.PI/2-.165];collisionWheel.press();step(collisionWheel,.2);assert.equal(collisionWheel.hearts,2);assert.equal(collisionWheel.pinsLeft,6);assert.equal(collisionWheel.round,1);
-assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,40);
+assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,41);
 for(const path of Object.values(ART))if(path)assert.ok(existsSync(new URL('dist/'+path,import.meta.url)),path);
 console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 40 distinct games and all artwork paths.');
 
@@ -278,7 +278,7 @@ for(const width of [400,960]){
  const big=new OfficeGame('brag',width,()=>.5);big.start();big.bigCow={r:80,hp:5,max:5};for(let i=0;i<5;i++){big.popBoast();step(big,.15);}assert.equal(big.bigCow,null);assert.equal(big.cowPopped,1);assert.ok(big.score>=250);
 }
 for(const entry of GAMES)if(entry.art)assert.ok(existsSync(new URL('dist/'+entry.art,import.meta.url)),entry.art);
-assert.equal(GAMES.length,40);assert.ok(!GAMES.some(g=>['fox','octopus','pins'].includes(g.id)));
+assert.equal(GAMES.length,41);assert.ok(!GAMES.some(g=>['fox','octopus','pins'].includes(g.id)));
 console.log('Passed: 40 games; three dinosaur powers/buffering/boss win, outdoor dog route/stamina/timer, 2048 merge/undo/loss, shaped pizza/toppings/heat/serving, persistent learned skills, all six boss attack telegraphs, 15-round pouch settlement and giant-cow payoff.');
 for(const id of ['brag','merge','duck','shark','dino'])assert.equal(GAMES.find(g=>g.id===id).art,`art/moyu-${id}-icon.svg`);
 for(const width of [400,960]){
@@ -338,3 +338,18 @@ for(const width of [300,400,960])for(let level=0;level<11;level++){
  const g=new OfficeGame('merge',300,()=>.5);g.start();g.mergeBalls=[fruitBall(10,150,288),fruitBall(9,150,191),fruitBall(8,150,106),fruitBall(7,150,33)];step(g,3.5);assert.equal(g.status,'over');const score=g.score;g.press();g.release();step(g,.5);assert.equal(g.score,score);
 }
 console.log('Passed: 11-fruit progression, maximum watermelon, single awards and chain reactions, queued preview and drag release, keyboard aiming, rolling/rotation, container contacts, frame-rate consistency, overflow, pause and restart.');
+
+const {TanghuluGame,TANGHULU_ITEMS,tanghuluTrays,tanghuluPieces}=await import('./dist/tanghulu-core.js');
+assert.equal(GAMES.find(g=>g.id==='walkhuman').name,'遛狗');assert.equal(TANGHULU_ITEMS.length,16);assert.ok(TANGHULU_ITEMS.some(p=>p.id==='gta6'));
+for(const width of [400,960]){
+ const g=new TanghuluGame('tanghulu',width,()=>.5);g.start();assert.equal(g.advance(),false);assert.equal(g.add('missing'),false);assert.equal(g.add('custom','  '),false);
+ for(const id of ['hawthorn','strawberry','milkskin','plane','ultra','gta6'])assert.ok(g.add(id));assert.ok(g.add('custom','键盘侠'));assert.equal(g.parts.length,7);assert.equal(g.add('mahjong'),false);g.undo();assert.ok(g.add('mahjong'));
+ assert.ok(tanghuluPieces(g).every(p=>p.y>65&&p.y<300));for(const p of tanghuluTrays(width,1))assert.ok(p.x>=0&&p.x+p.w<width*.6&&p.y+p.h<300);
+ assert.ok(g.advance());assert.equal(g.phase,'cook');assert.equal(g.add('duck'),false);assert.equal(g.advance(),false);g.press();step(g,4.8);g.release();assert.ok(g.sugar>=.55&&g.sugar<=.82);assert.ok(g.events.includes('candy-boil'));assert.ok(g.advance());assert.equal(g.quality,1);assert.equal(g.advance(),false);
+ g.press();step(g,4);g.release();assert.ok(g.coating>.9);assert.ok(g.coatBins.every(x=>x>.8));assert.ok(g.advance());assert.equal(g.phase,'cool');g.press();step(g,3.1);g.release();assert.equal(g.phase,'wrap');assert.equal(g.score,0);step(g,1.2);assert.equal(g.phase,'served');assert.equal(g.served,1);assert.equal(g.receipt.names.length,7);assert.ok(g.receipt.names.includes('GTA6 卡带'));assert.ok(g.score>=200);const points=g.score;step(g,10);g.press();g.release();assert.equal(g.score,points);assert.ok(g.advance());assert.equal(g.parts.length,0);assert.equal(g.score,points);assert.equal(g.round,2);assert.equal(g.page,0);
+ for(const phase of ['build','cook','coat','cool','wrap','served']){g.phase=phase;g.status='paused';const snap=JSON.stringify(g);g.update(.05);assert.equal(JSON.stringify(g),snap);g.status='running';}g.resize(width,width===400?960:400);g.start();assert.equal(g.score,0);assert.equal(g.phase,'build');assert.equal(g.parts.length,0);
+ const burnt=new TanghuluGame('tanghulu',width);burnt.start();burnt.add('gta6');burnt.advance();burnt.press();step(burnt,8);assert.equal(burnt.phase,'burnt');assert.equal(burnt.score,0);assert.equal(burnt.parts[0].id,'gta6');assert.ok(burnt.advance());assert.equal(burnt.phase,'cook');assert.equal(burnt.sugar,0);
+ const keyboard=new TanghuluGame('tanghulu',width);keyboard.start();keyboard.keyDown('Digit1');keyboard.keyDown('KeyN');keyboard.keyDown('Digit5');assert.deepEqual(keyboard.parts.map(p=>p.id),['hawthorn','gta6']);keyboard.keyDown('Backspace');assert.equal(keyboard.parts.length,1);keyboard.keyDown('Enter');assert.equal(keyboard.phase,'cook');keyboard.keyDown('Space');step(keyboard,.2);keyboard.keyUp('Space');assert.equal(keyboard.held,false);
+}
+for(const event of ['candy-thread','candy-toy','candy-dish','candy-boil','candy-dip','candy-roll','candy-lift','candy-fan','candy-paper','candy-crack','candy-burn']){const before=audioLog.osc.length+audioLog.noise.length;sound(event,true);assert.ok(audioLog.osc.length+audioLog.noise.length>before,event);const muted=audioLog.osc.length+audioLog.noise.length;sound(event,false);assert.equal(audioLog.osc.length+audioLog.noise.length,muted);}
+console.log('Passed: 41 games; 16 mixable tanghulu materials and custom labels, bounded skewer/undo, simmer/sweet-spot/burn recovery, full rotational coating, fan/cool/wrap, single score settlement, keyboard, pause/resize/restart and every new sound with mute.');
