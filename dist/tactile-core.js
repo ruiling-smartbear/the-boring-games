@@ -3,14 +3,14 @@ import {clamp} from './core.js';
 export const TACTILE_GAMES=['slime','noodles','magnet','mochi','rug','piano','brawl','magic','croc','hippo'];
 export const TRICKS=[['大变活人','人还没来。'],['读心术','我猜你正在摸鱼。'],['消失的硬币','掉桌子底下了。'],['隔空取物','成功挪了两厘米。'],['帽子里的兔子','兔子请假，胡萝卜代班。'],['预言明天','明天还要上班。']];
 export function crocTeeth(width){const gap=Math.min(48,(width-110)/6),left=width/2-gap*2.5;return Array.from({length:12},(_,i)=>({x:left+i%6*gap,y:i<6?155:246,r:Math.min(18,gap*.37)}));}
-export const hippoMouth=g=>({x:g.width*.72+Math.sin(g.t*1.1)*g.width*.045,y:183+Math.sin(g.t*1.7)*12,open:Math.sin(g.t*2)>.2});
+export const hippoMouth=g=>{const speed=1+Math.min(1,((g.hippoRound??1)-1)*.14);return{x:g.width*.72+Math.sin(g.t*1.1*speed)*g.width*.045,y:183+Math.sin(g.t*1.7*speed)*12,open:Math.sin(g.t*2*speed)>.2};};
 export class TactileGame{
   constructor(kind,width=960,random=Math.random){this.kind=kind;this.width=width;this.random=random;this.reset();}
   reset(){
     Object.assign(this,{status:'ready',t:0,score:0,held:false,shake:0,charge:0,events:[],particles:[],waves:[],popups:[],toast:'',toastTimer:0,hearts:5,inv:0,pointer:null,lastPointer:null,cooldown:0,round:1,pulses:[],stretch:0,folds:1,hits:0,mochiPower:0,impact:0,selected:0,grainTotal:0,washed:0,rugRound:1,trick:0,magicTimer:0,magicState:'idle',pianoIndex:0,notes:[],musicCues:[],lastNote:0,player:{x:this.width*.3,y:270,face:1,attack:0},directions:new Set(),brawlers:[],spawn:1,combo:0});
     this.nodes=Array.from({length:40},(_,i)=>{const a=i*Math.PI*2/40;return {x:this.width/2+Math.cos(a)*Math.min(160,this.width*.32),y:185+Math.sin(a)*91,vx:0,vy:0};});
     this.grains=Array.from({length:150},(_,i)=>({x:35+this.random()*(this.width-70),y:110+this.random()*195,vx:0,vy:0,seen:false,angle:i*2.4}));
-    this.crocTeeth=crocTeeth(this.width);this.crocBad=Math.floor(this.random()*12);this.crocPressed=new Set();this.crocClosed=false;this.crocWait=0;this.hippoFood??='melon';this.pumpkinRing=0;this.melons=[];this.fed=0;this.melonsFed=0;this.pumpkinsCaught=0;this.splashes=0;this.chew=0;
+    this.crocTeeth=crocTeeth(this.width);this.crocBad=Math.floor(this.random()*12);this.crocPressed=new Set();this.crocClosed=false;this.crocWait=0;this.hippoFood??='melon';this.pumpkinRing=0;this.melons=[];this.fed=0;this.melonsFed=0;this.pumpkinsCaught=0;this.splashes=0;this.chew=0;this.hippoRound=1;this.hippoFedThisRound=0;this.hippoCombo=0;this.hippoClear=0;if(this.kind==='hippo')this.hearts=3;
     this.dirt=Array.from({length:28*14},()=>true);
   }
   start(){this.reset();this.status='running';}
@@ -22,7 +22,7 @@ export class TactileGame{
     if(this.kind==='slime'&&this.held&&previous){this.score+=Math.min(10,Math.hypot(p.x-previous.x,p.y-previous.y))*.035;}
   }
   press(p){
-    if(this.status!=='running')return;this.held=true;if(p)this.move(p);else this.pointer=null;
+    if(this.status!=='running'||(this.kind==='hippo'&&this.melons.length>0))return;this.held=true;if(p)this.move(p);else this.pointer=null;
     if(this.kind==='croc'){
       if(this.crocClosed){if(this.crocWait>0)return;this.crocClosed=false;this.crocPressed.clear();this.crocBad=Math.floor(this.random()*12);this.round++;return;}
       const index=p?this.crocTeeth.findIndex(t=>Math.hypot(t.x-p.x,t.y-p.y)<t.r+9):this.crocTeeth.findIndex((_,i)=>!this.crocPressed.has(i));
@@ -86,14 +86,20 @@ export class TactileGame{
     if(this.status!=='running')return;dt=clamp(dt,0,.05);this.t+=dt;this.cooldown=Math.max(0,this.cooldown-dt);this.impact=Math.max(0,this.impact-dt);this.inv=Math.max(0,this.inv-dt);this.shake=Math.max(0,this.shake-dt*20);this.toastTimer-=dt;
     for(const p of this.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=320*dt;p.life-=dt;}this.particles=this.particles.filter(p=>p.life>0);
     for(const n of this.notes)n.life-=dt;this.notes=this.notes.filter(n=>n.life>0);
-    this.crocWait=Math.max(0,this.crocWait-dt);this.chew=Math.max(0,this.chew-dt);this.pumpkinRing=Math.max(0,this.pumpkinRing-dt);
+    this.crocWait=Math.max(0,this.crocWait-dt);this.chew=Math.max(0,this.chew-dt);this.pumpkinRing=Math.max(0,this.pumpkinRing-dt);this.hippoClear=Math.max(0,this.hippoClear-dt);
     if(this.kind==='hippo'){
       if(this.held)this.charge=Math.min(1,this.charge+dt);
       const mouth=hippoMouth(this);
       for(const m of this.melons){m.x+=m.vx*dt;m.y+=m.vy*dt;m.vy+=560*dt;m.angle+=dt*5;m.life-=dt;
-        if(m.life>0&&Math.abs(m.x-mouth.x)<(m.type==='pumpkin'?37:21)&&Math.abs(m.y-mouth.y)<(m.type==='pumpkin'?31:19)&&(m.type==='pumpkin'||mouth.open)){
-          m.life=0;this.fed++;if(m.type==='pumpkin')this.pumpkinsCaught++;else this.melonsFed++;this.score+=m.type==='pumpkin'?15:40;this.chew=1;if(m.type==='pumpkin')this.pumpkinRing=2.8;this.events.push(m.type!=='pumpkin'&&this.melonsFed%3===0?'quack':'squish');this.burst(m.x,m.y,m.type==='pumpkin'?'#edaa3e':'#f16e72',18);this.say(m.type==='pumpkin'?'套住了！李小姐：这是什么项圈？':this.melonsFed%3===0?'李小姐：嗝～':'李小姐：再来一块！');
-        }else if(m.life>0&&m.y>320){m.life=0;this.splashes++;this.events.push('squish');this.burst(m.x,318,'#79c8e8',10);}
+        if(m.life>0&&Math.abs(m.x-mouth.x)<(m.type==='pumpkin'?37:21)&&Math.abs(m.y-mouth.y)<(m.type==='pumpkin'?31:19)&&mouth.open){
+          m.life=0;this.fed++;this.hippoFedThisRound++;this.hippoCombo++;if(m.type==='pumpkin')this.pumpkinsCaught++;else this.melonsFed++;this.score+=(m.type==='pumpkin'?15:40)+Math.min(20,Math.max(0,this.hippoCombo-1)*5);this.chew=1;if(m.type==='pumpkin')this.pumpkinRing=2.8;this.events.push(m.type!=='pumpkin'&&this.melonsFed%3===0?'quack':'squish');this.burst(m.x,m.y,m.type==='pumpkin'?'#edaa3e':'#f16e72',18);this.say(m.type==='pumpkin'?'套住了！李小姐：这是什么项圈？':this.melonsFed%3===0?'李小姐：嗝～':'李小姐：再来一块！');
+          if(this.hippoFedThisRound>=8){this.hippoRound++;this.hippoFedThisRound=0;this.hearts=Math.min(3,this.hearts+1);this.score+=100;this.hippoClear=1.6;this.say('这一顿喂饱了！补一次机会，下一顿更挑。');this.events.push('chime');}
+        }else if(m.life>0&&!mouth.open&&!m.blocked&&Math.abs(m.x-mouth.x)<42&&Math.abs(m.y-mouth.y)<31){m.blocked=true;m.vx=-Math.abs(m.vx)*.45;m.vy=-90;this.events.push('bonk');this.say('嘴还没张开！');}
+        else if(m.life>0&&(m.y>320||m.x<-40||m.x>this.width+80)){
+          m.life=0;this.splashes++;this.hearts--;this.hippoCombo=0;this.events.push('splash');this.burst(Math.max(15,Math.min(this.width-15,m.x)),318,'#68B7D4',12);
+          this.say(this.hearts>0?'扑通！少一次机会。':'三次都喂进河里了，李小姐还饿着。');
+          if(this.hearts<=0){this.status='over';this.held=false;this.events.push('hurt');break;}
+        }
       }this.melons=this.melons.filter(m=>m.life>0);
     }
     if(this.kind==='slime')this.slime(dt);

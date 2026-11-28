@@ -1,15 +1,15 @@
-import {BEAR_PARTS,BEAR_NAMES,bearFrame,snackLayout} from './playhouse-core.js';
+import {BEAR_PARTS,BEAR_NAMES,bearFrame,snackLayout,snackSweetSpot} from './playhouse-core.js';
 import {drawPaperStage} from './assets.js';
 const ink='#333b41',cream='#F3E2B9',blue='#1756B8',mint='#91CDB6',coral='#EF6D5A',gold='#E5A623';
-function line(c,points,color=ink,width=2){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}
-function text(c,t,x,y,size=16,color=ink){c.fillStyle=color;c.font=`700 ${size}px "Chalkboard SE","Trebuchet MS","PingFang SC",sans-serif`;c.textAlign='center';c.fillText(t,x,y);}
-function ellipsePath(c,x,y,rx,ry,seed=0){c.beginPath();for(let i=0;i<=48;i++){const a=i*Math.PI/24,r=1+.018*Math.sin(i*2.3+seed)+.008*Math.cos(i*4.7+seed);const px=x+Math.cos(a)*rx*r,py=y+Math.sin(a)*ry*r;i?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();}
-function paperOval(c,x,y,rx,ry,color,seed=0,outline=true){
+export function line(c,points,color=ink,width=2){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}
+export function text(c,t,x,y,size=16,color=ink){c.fillStyle=color;c.font=`700 ${size}px "Chalkboard SE","Trebuchet MS","PingFang SC",sans-serif`;c.textAlign='center';c.fillText(t,x,y);}
+export function ellipsePath(c,x,y,rx,ry,seed=0){c.beginPath();for(let i=0;i<=48;i++){const a=i*Math.PI/24,r=1+.018*Math.sin(i*2.3+seed)+.008*Math.cos(i*4.7+seed);const px=x+Math.cos(a)*rx*r,py=y+Math.sin(a)*ry*r;i?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();}
+export function paperOval(c,x,y,rx,ry,color,seed=0,outline=true){
   ellipsePath(c,x,y,rx,ry,seed);c.fillStyle=color;c.fill();if(outline){c.lineWidth=1.8;c.strokeStyle=ink;c.stroke();}
   if(rx<12||ry<9)return;
   c.save();c.clip();c.globalAlpha=.14;for(let i=0;i<32;i++){const px=x-rx+(i*31.73+seed*17)%(rx*2),py=y-ry+(i*19.71+seed*13)%(ry*2);line(c,[[px,py],[px+5+(i%4),py-3]],i%3?cream:'#29271F',.8);}c.restore();
 }
-function paperBox(c,x,y,w,h,color,seed=0){
+export function paperBox(c,x,y,w,h,color,seed=0){
   c.beginPath();c.moveTo(x,y+1);c.lineTo(x+w*.35,y-1);c.lineTo(x+w,y+2);c.lineTo(x+w-1,y+h*.6);c.lineTo(x+w+1,y+h);c.lineTo(x+w*.4,y+h-1);c.lineTo(x,y+h+1);c.closePath();c.fillStyle=color;c.fill();c.strokeStyle=ink;c.lineWidth=1.5;c.stroke();
   c.save();c.clip();c.globalAlpha=.17;for(let i=0;i<28;i++){const px=x+(i*29.3+seed*7)%w,py=y+(i*13.7+seed*5)%h;line(c,[[px,py],[px+10,py-3]],i%3?cream:ink,.8);}c.restore();
 }
@@ -82,18 +82,26 @@ function drawSnack(c,g,w){
   text(c,'黄豆粉',l.trayX,l.trayY+40,w<500?12:14,ink);
   paperBox(c,l.handX-31,261,48,46,'#b76845',5);paperBox(c,l.handX-26,255,39,8,'#8d5737',2);text(c,'红糖',l.handX-7,291,12,cream);
   // Bowl sits on the serving ledge, not inside the flour basket.
-  paperOval(c,l.bowlX,l.bowlY+13,51,18,'#1756B8',2);paperOval(c,l.bowlX,l.bowlY,56,16,'#fff4d4',4);
+  if(!['present','served'].includes(g.snackState)){paperOval(c,l.bowlX,l.bowlY+13,51,18,'#1756B8',2);paperOval(c,l.bowlX,l.bowlY,56,16,'#fff4d4',4);}
   for(const b of g.doughs){
+    if(['present','served'].includes(g.snackState))continue;
     if(b.phase==='queued')continue;const squish=b.phase==='bounce'&&b.age<.1?.7:1;dough(c,b.x,b.y,b.phase==='done'?14:16,b.coated,squish,g.snackState==='served'||(g.snackState==='syrup'&&g.syrupTimer<.65));
   }
   // A small hand with a cloth sleeve kneads the next ball, no food faces.
   paperBox(c,l.handX-47,151,40,25,coral,2);paperOval(c,l.handX-4,150,25,14,'#f0c79c',5);paperOval(c,l.handX+8,141,12,8,'#f0c79c',6,false);
   if(g.batchCount<3&&g.snackState==='making')dough(c,l.handX+3,128,17+g.charge*5,false,1-g.charge*.25);
-  if(g.held){line(c,[[l.handX-25,105],[l.handX+25,105]],'#c8c5a7',4);line(c,[[l.handX-25,105],[l.handX-25+g.charge*50,105]],blue,4);}
+  if(g.held&&g.snackState==='making'){const sweet=snackSweetSpot(w);line(c,[[l.handX-36,103],[l.handX+36,103]],'#b6b8a5',9);line(c,[[l.handX-36+72*sweet.min,103],[l.handX-36+72*sweet.max,103]],mint,9);paperOval(c,l.handX-36+g.charge*72,103,4,7,blue,0,false);text(c,'绿区松手',l.handX,85,12,blue);}
   if(g.snackState==='syrup'){
     const flow=1-g.syrupTimer/.85;paperOval(c,l.bowlX-30,239,19,8,'#9b5939',5);line(c,[[l.bowlX-16,237],[l.bowlX+20,217]],'#ae7944',6);if(g.held)line(c,[[l.bowlX-21,243],[l.bowlX-8+Math.sin(flow*20)*12,l.bowlY-9]],'#9e4d2b',5);
   }
-  if(g.snackState==='served'){c.save();c.translate(l.bowlX+Math.min(82,w*.15),286);c.rotate(-.14);paperBox(c,-25,-14,50,29,'#fff1c5',3);text(c,'出 碗',0,6,15,coral);c.restore();}
-  text(c,g.snackState==='served'?'三响一碗，巴适。点一下再甩。':g.snackState==='syrup'?(g.held?'红糖汁，慢慢淋。':'三响齐了，按住淋红糖。'):`甩 ${g.batchCount} / 3 颗 · 不用赶，听个响`,w/2,348,w<500?12:15,blue);
+  if(['present','served'].includes(g.snackState)){
+    const progress=g.snackState==='served'?1:Math.max(0,Math.min(1,1-g.presentTimer/1.5)),ease=1-(1-Math.min(1,progress*2))**3,scale=1+ease*(w<500?.4:.8),x=l.bowlX+(w/2-l.bowlX)*ease,y=l.bowlY-40*ease;
+    c.save();c.translate(x,y);c.scale(scale,scale);paperOval(c,0,20,62,15,cream,1);paperOval(c,-53,19,19,8,'#f0c79c',3);paperOval(c,53,19,19,8,'#f0c79c',3);paperOval(c,0,5,52,20,blue,4);paperOval(c,0,-4,56,14,'#fff4d4',2);
+    for(let i=0;i<3;i++)dough(c,(i-1)*20,-15-(i===1?12:0),16,true,1,true);
+    for(let i=0;i<9;i++){const fall=(g.t*25+i*17)%67;line(c,[[-31+i*8,-75+fall],[-28+i*8,-76+fall]],gold,1.8);}
+    c.save();c.translate(59,-42);c.rotate(-.12);paperBox(c,-29,-16,58,32,'#fff4d4',4);text(c,'巴 适',0,6,18,coral);c.restore();c.restore();
+  }
+
+  text(c,g.snackState==='failed'?g.failure:g.snackState==='present'?'三大炮，给您端上来咯！':g.snackState==='served'?'三响一碗，巴适。点一下再甩。':g.snackState==='syrup'?(g.held?'红糖汁，慢慢淋。':'三响齐了，按住淋红糖。'):`甩 ${g.batchCount} / 3 颗 · 不用赶，听个响`,w/2,348,w<500?12:15,blue);
 }
 export function drawPlayhouse(c,g,w){if(g.kind==='bearwash')drawWash(c,g,w);else drawSnack(c,g,w);}

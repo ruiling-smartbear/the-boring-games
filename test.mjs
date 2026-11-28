@@ -81,9 +81,9 @@ for(const width of [400,960]){
 }
 const wheel=new OfficeGame('pins',600,()=>.5);wheel.start();wheel.pins=[];wheel.pinsLeft=1;wheel.press();step(wheel,.25);assert.equal(wheel.round,2);assert.ok(wheel.score>=100);
 const collisionWheel=new OfficeGame('pins',600,()=>.5);collisionWheel.start();collisionWheel.pins=[Math.PI/2-.165];collisionWheel.press();step(collisionWheel,.2);assert.equal(collisionWheel.hearts,2);assert.equal(collisionWheel.pinsLeft,6);assert.equal(collisionWheel.round,1);
-assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,29);
+assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,32);
 for(const path of Object.values(ART))if(path)assert.ok(existsSync(new URL('dist/'+path,import.meta.url)),path);
-console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 29 distinct games and all artwork paths.');
+console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 32 distinct games and all artwork paths.');
 
 // New toys: test meaningful input/results, restart and paused state at both widths.
 const {TactileGame,TACTILE_GAMES,hippoMouth}=await import('./dist/tactile-core.js');
@@ -100,7 +100,7 @@ for(const width of [400,960]){
   const brawl=new TactileGame('brawl',width);brawl.start();brawl.brawlers=[{x:brawl.player.x+40,y:270,hp:2,vx:0,vy:0,flash:0,attack:1}];brawl.keyDown('KeyK');assert.equal(brawl.brawlers[0].out,true);assert.ok(brawl.score>=40);brawl.keyDown('KeyD');step(brawl,.2);brawl.keyUp('KeyD');assert.ok(brawl.player.x>width*.3);
   const croc=new TactileGame('croc',width,()=>.5);croc.start();croc.press(croc.crocTeeth[0]);croc.release();assert.equal(croc.score,5);croc.press(croc.crocTeeth[0]);croc.release();assert.equal(croc.score,5);croc.press(croc.crocTeeth[6]);croc.release();assert.equal(croc.crocClosed,true);croc.press();croc.release();assert.equal(croc.crocClosed,true);step(croc,.7);croc.press();croc.release();assert.equal(croc.round,2);assert.equal(croc.crocClosed,false);
   const hippo=new TactileGame('hippo',width);hippo.start();hippo.t=.5;let mouth=hippoMouth(hippo);hippo.melons=[{...mouth,vx:0,vy:0,angle:0,life:1,type:'melon'}];hippo.update(.001);assert.equal(hippo.fed,1);assert.equal(hippo.score,40);
-  hippo.t=2.4;mouth=hippoMouth(hippo);hippo.melons=[{...mouth,vx:0,vy:0,angle:0,life:1,type:'melon'}];hippo.update(.001);assert.equal(hippo.fed,1);hippo.melons=[{...mouth,vx:0,vy:0,angle:0,life:1,type:'pumpkin'}];hippo.update(.001);assert.equal(hippo.fed,2);assert.ok(hippo.pumpkinRing>2);
+  hippo.t=2.4;mouth=hippoMouth(hippo);hippo.melons=[{...mouth,vx:0,vy:0,angle:0,life:1,type:'melon'}];hippo.update(.001);assert.equal(hippo.fed,1);hippo.t=.5;mouth=hippoMouth(hippo);hippo.melons=[{...mouth,vx:0,vy:0,angle:0,life:1,type:'pumpkin'}];hippo.update(.001);assert.equal(hippo.fed,2);assert.ok(hippo.pumpkinRing>2);
   hippo.melons=[{x:20,y:321,vx:0,vy:0,angle:0,life:1,type:'melon'}];hippo.update(.001);assert.equal(hippo.splashes,1);assert.equal(hippo.status,'running');
   for(const kind of TACTILE_GAMES){const toy=new TactileGame(kind,width);toy.start();toy.press();step(toy,.1);toy.release();toy.status='paused';const snapshot=[toy.t,toy.score];step(toy,2);assert.deepEqual([toy.t,toy.score],snapshot);toy.start();assert.equal(toy.score,0);assert.ok(toy.nodes.every(n=>Number.isFinite(n.x+n.y)));}
 }
@@ -130,7 +130,7 @@ for(const width of [400,960]){
   for(const kind of ANIMAL_GAMES){const g=new AnimalGame(kind,width,()=>.5);g.start();g.press();step(g,.2);g.release();g.status='paused';const snapshot=JSON.stringify(g);step(g,3);assert.equal(JSON.stringify(g),snapshot);g.resize(width,width===400?960:400);assert.ok(Number.isFinite(g.width));g.start();assert.equal(g.score,kind==='capybara'?1:0);assert.equal(g.status,'running');}
 }
 const balanced=[{x:0,w:100},{x:20,w:100},{x:60,w:100}];assert.equal(stableTower(balanced),true);assert.equal(stableTower([...balanced,{x:80,w:100}]),false);
-console.log('Passed: independent random pouch outcomes for every guess, 16-cap tower/camera, cumulative center of mass, collapse/restart, bubble hits/overblow, seal timing/decoys, hamster storage/flight, animal pause/resize and 29-game regression.');
+console.log('Passed: independent random pouch outcomes for every guess, 16-cap tower/camera, cumulative center of mass, collapse/restart, bubble hits/overblow, seal timing/decoys, hamster storage/flight, animal pause/resize and 32-game regression.');
 
 // Rotten fish must end the run immediately; leaving it to the seal is safe.
 for(const width of [400,960]){
@@ -156,13 +156,47 @@ for(const width of [400,960]){
   wash.newBear();wash.press();let pandaSeen=false;for(let i=0;i<24*60;i++){wash.update(1/60);if(wash.bearStage===1){pandaSeen=true;assert.ok(wash.bearCells.filter(c=>!c.black).every(c=>c.p===0));}}
   wash.release();assert.ok(pandaSeen);assert.equal(wash.bearStage,2);assert.equal(wash.bearsWashed,1);assert.equal(wash.status,'running');const finishedScore=wash.score;wash.press();step(wash,3);wash.release();assert.equal(wash.score,finishedScore);assert.equal(wash.bearsWashed,1);wash.newBear();assert.equal(wash.bearStage,0);assert.equal(wash.bearClean,0);assert.equal(wash.score,finishedScore);assert.equal(wash.bearsWashed,1);
   const snack=new PlayhouseGame('sandapao',width,()=>.5);snack.start();snack.release();assert.equal(snack.totalThrows,0);
-  for(let i=0;i<3;i++){snack.press();snack.release();}snack.press();snack.release();assert.equal(snack.batchCount,3);assert.equal(snack.doughs.length,3);
-  const sounds=[];for(let i=0;i<3*60;i++){snack.update(1/60);for(const event of snack.events)if(event.startsWith('gong'))sounds.push({event,t:snack.t});snack.events.length=0;}
-  assert.deepEqual(sounds.map(s=>s.event),['gong1','gong2','gong3']);assert.ok(sounds[1].t-sounds[0].t>.15);assert.ok(sounds[2].t-sounds[1].t>.15);assert.equal(snack.gongHits,3);assert.equal(snack.readyCount,3);assert.ok(snack.doughs.every(b=>b.coated&&b.phase==='done'));assert.equal(snack.snackState,'syrup');assert.equal(snack.bowls,0);const unpoured=snack.syrupTimer;step(snack,1);assert.equal(snack.syrupTimer,unpoured);
-  snack.press();step(snack,.3);snack.release();assert.ok(snack.syrupTimer>0&&snack.syrupTimer<unpoured);const partial=snack.syrupTimer;step(snack,1);assert.equal(snack.syrupTimer,partial);snack.press();step(snack,.7);snack.release();assert.equal(snack.bowls,1);assert.equal(snack.score,150);assert.equal(snack.snackState,'served');step(snack,2.2);assert.equal(snack.snackState,'served');assert.equal(snack.batchCount,3);assert.equal(snack.bowls,1);assert.equal(snack.score,150);
-  snack.press();step(snack,1.2);snack.release();assert.ok(snack.doughs[0].power>.9);step(snack,.6);assert.ok(snack.events.includes('thud'));assert.equal(snack.totalThrows,4);
+  const sounds=[],advance=seconds=>{for(let i=0;i<seconds*60;i++){snack.update(1/60);for(const event of snack.events)if(event.startsWith('gong'))sounds.push({event,t:snack.t});snack.events.length=0;}};
+  for(let i=0;i<3;i++){snack.press();advance(.5);snack.release();}snack.press();snack.release();assert.equal(snack.batchCount,3);assert.equal(snack.doughs.length,3);advance(3);
+  assert.deepEqual(sounds.map(s=>s.event),['gong1','gong2','gong3']);assert.ok(sounds[1].t-sounds[0].t>.15);assert.ok(sounds[2].t-sounds[1].t>.15);assert.equal(snack.gongHits,3);assert.equal(snack.readyCount,3);assert.ok(snack.doughs.every(b=>b.coated&&b.phase==='done'));assert.equal(snack.snackState,'syrup');assert.equal(snack.bowls,0);const unpoured=snack.syrupTimer;advance(1);assert.equal(snack.syrupTimer,unpoured);
+  snack.press();advance(.3);snack.release();const partial=snack.syrupTimer;assert.ok(partial>0&&partial<unpoured);advance(1);assert.equal(snack.syrupTimer,partial);snack.press();advance(.7);snack.release();assert.equal(snack.snackState,'present');assert.equal(snack.bowls,0);advance(1.5);assert.equal(snack.bowls,1);assert.equal(snack.score,150);assert.equal(snack.snackState,'served');advance(2.2);assert.equal(snack.snackState,'served');assert.equal(snack.bowls,1);snack.press();advance(1.2);snack.release();advance(1.8);assert.equal(snack.status,'over');assert.equal(snack.bowls,1);assert.ok(snack.failure.includes('太重'));assert.equal(snack.totalThrows,4);
+  const weak=new PlayhouseGame('sandapao',width);weak.start();weak.press();weak.release();step(weak,1.8);assert.equal(weak.status,'over');assert.ok(weak.failure.includes('太轻'));assert.equal(weak.gongHits,0);assert.equal(weak.score,0);
   for(const kind of PLAYHOUSE_GAMES){const g=new PlayhouseGame(kind,width,()=>.5);g.start();g.press();step(g,.1);g.release();g.status='paused';const snapshot=JSON.stringify(g);step(g,2);assert.equal(JSON.stringify(g),snapshot);g.resize(width,width===400?960:400);g.start();assert.equal(g.score,0);assert.equal(g.status,'running');}
 }
-console.log('Passed: local/continuous bear washing, black→panda→polar progression, keyboard completion, no completed-bear score farming, new bears, three distinct timed gongs, flour coating, manual pauseable syrup, single bowl awards, stronger throws, playhouse pause/restart and all 29 games.');
+console.log('Passed: local/continuous bear washing, black→panda→polar progression, keyboard completion, no completed-bear score farming, new bears, three distinct timed gongs, flour coating, manual pauseable syrup, single bowl awards, stronger throws, playhouse pause/restart and all 32 games.');
 
 assert.equal(typeof (await import('./dist/playhouse-view.js')).drawPlayhouse,'function');
+
+const {SillyGame,SILLY_GAMES}=await import('./dist/silly-core.js');
+for(const width of [400,960]){
+  const pig=new SillyGame('pigblanket',width,()=>.5);pig.start();pig.press();step(pig,1);assert.equal(pig.covered,1);assert.equal(pig.pigState,'fart');assert.ok(pig.blanket.vy<0);pig.release();step(pig,1.5);assert.equal(pig.pigState,'awake');assert.equal(pig.score,10);
+  const giraffe=new SillyGame('giraffehat',width,()=>.5);giraffe.start();giraffe.press();step(giraffe,3);assert.equal(giraffe.hats,1);assert.equal(giraffe.score,100);assert.equal(giraffe.giraffeState,'wear');giraffe.release();step(giraffe,2);assert.equal(giraffe.round,2);
+  const pigeon=new SillyGame('pigeon',width,()=>.5);pigeon.start();pigeon.press();step(pigeon,4);assert.ok(pigeon.passed>=1);assert.ok(pigeon.requests>4);assert.ok(pigeon.score>=80);pigeon.release();
+  const misses=new TactileGame('hippo',width);misses.start();assert.equal(misses.hearts,3);for(let i=0;i<3;i++){misses.melons=[{x:20,y:321,vx:0,vy:0,angle:0,life:1,type:'melon'}];misses.update(.001);}assert.equal(misses.status,'over');assert.equal(misses.hearts,0);const ended=misses.t;step(misses,3);assert.equal(misses.t,ended);misses.start();assert.equal(misses.hearts,3);
+  misses.press();misses.release();misses.press();misses.release();assert.equal(misses.melons.length,1);
+  const fed=new TactileGame('hippo',width);fed.start();fed.hearts=2;for(let i=0;i<8;i++){fed.t=.5;const mouth=hippoMouth(fed);fed.melons=[{...mouth,vx:0,vy:0,angle:0,life:1,type:'melon'}];fed.update(.001);}assert.equal(fed.hippoRound,2);assert.equal(fed.hippoFedThisRound,0);assert.equal(fed.hearts,3);assert.equal(fed.hippoCombo,8);assert.ok(fed.score>420);
+  for(const kind of SILLY_GAMES){const g=new SillyGame(kind,width,()=>.5);g.start();g.press();step(g,.2);g.release();g.status='paused';const snap=JSON.stringify(g);step(g,3);assert.equal(JSON.stringify(g),snap);g.resize(width,width===400?960:400);g.start();assert.equal(g.score,0);assert.equal(g.status,'running');}
+  const wrap=new OfficeGame('wrap',width);wrap.wrapColor='coral';wrap.start();wrap.press(wrap.cells[0]);wrap.release();const score=wrap.score;wrap.wrapColor='mint';assert.equal(wrap.score,score);assert.equal(wrap.cells[0].popped,true);wrap.start();assert.equal(wrap.wrapColor,'mint');
+}
+for(const entry of GAMES)if(entry.art)assert.ok(existsSync(new URL('dist/'+entry.art,import.meta.url)),entry.art);
+assert.equal(typeof (await import('./dist/moyu-view.js')).drawMoyu,'function');
+console.log('Passed: pig blanket launch, giraffe hat escape/catch, pigeon exits, weak/strong snack failures, staged serving reward, hippo lives/one shot/combo/progression/life recovery, color changes preserve bubblewrap state, pause/restart and all 32 entry artwork paths.');
+
+// Exercise the actual Web Audio synthesis path, including the new low impacts.
+const audioLog={osc:[],noise:[],gains:[]};
+class FakeParam{constructor(){this.value=0;this.points=[];}setValueAtTime(v,t){this.value=v;this.points.push([v,t]);}exponentialRampToValueAtTime(v,t){this.points.push([v,t]);}}
+class FakeAudioNode{connect(){}disconnect(){}}
+class FakeAudioContext{
+ constructor(){this.state='running';this.sampleRate=48000;this.currentTime=1;this.destination={};}
+ resume(){return Promise.resolve();}
+ createOscillator(){const n=new FakeAudioNode();n.frequency=new FakeParam();n.start=t=>n.started=t;n.stop=t=>n.stopped=t;audioLog.osc.push(n);return n;}
+ createGain(){const n=new FakeAudioNode();n.gain=new FakeParam();audioLog.gains.push(n);return n;}
+ createBuffer(channels,length){return {getChannelData:()=>new Float32Array(length)};}
+ createBufferSource(){const n=new FakeAudioNode();n.start=t=>n.started=t;n.stop=t=>n.stopped=t;audioLog.noise.push(n);return n;}
+ createBiquadFilter(){const n=new FakeAudioNode();n.frequency=new FakeParam();n.Q={value:0};return n;}
+}
+const originalWindow=globalThis.window;globalThis.window={AudioContext:FakeAudioContext};const {unlockSound,sound}=await import('./dist/sounds.js');unlockSound();
+for(const event of ['gong1','gong2','gong3'])sound(event,true);
+assert.equal(audioLog.osc.length,15);assert.equal(audioLog.noise.length,3);assert.ok(audioLog.osc.every(o=>o.started===1&&o.stopped>1));assert.ok(audioLog.gains.some(g=>g.gain.points.some(([v])=>v>=.25)));assert.deepEqual([audioLog.osc[0],audioLog.osc[5],audioLog.osc[10]].map(o=>o.frequency.points[0][0]),[94,82,69]);sound('gong1',false);assert.equal(audioLog.osc.length,15);
+if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;
+console.log('Passed: all three cannon sounds synthesize bass thumps, noise impacts and copper overtones; muted mode emits none.');

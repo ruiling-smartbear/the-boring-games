@@ -9,7 +9,7 @@ if(!/^[a-zA-Z0-9._-]+$/.test(version))throw new Error('Invalid asset version');
 for(const file of await readdir(directory)){
   if(!file.endsWith('.js'))continue;
   const path=resolve(directory,file),source=await readFile(path,'utf8');
-  const output=source.replace(/(from\s*['"]\.\.?\/[^'"?]+\.js)(?:\?[^'"]*)?(['"])/g,`$1?v=${version}$2`);
+  const output=source.replace(/(from\s*['"]\.\.?\/[^'"?]+\.js)(?:\?[^'"]*)?(['"])/g,`$1?v=${version}$2`).replace(/(['"])(art\/[^'"?]+\.(?:png|svg|jpg|webp))(?:\?[^'"]*)?\1/g,`$1$2?v=${version}$1`);
   await writeFile(path,output);
 }
 async function versionPages(dir){

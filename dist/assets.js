@@ -1,6 +1,9 @@
 // Set a slot to a same-site image path when final artwork arrives.
 // Empty, loading or unavailable images use the current procedural artwork.
 export const ART = {
+  'moyu-hippo-pond':'art/moyu-hippo-pond-v1.png',
+  'moyu-music-room':'art/moyu-music-room-v1.png',
+  'moyu-pocket-room':'art/moyu-pocket-room-v1.png',
   'moyu-bear-bathroom':'art/moyu-bear-bathroom-v1.png',
   'moyu-snack-stall':'art/moyu-snack-stall-v1.png',
   'moyu-bear-wash-icon':'art/moyu-bear-wash-icon.svg',
