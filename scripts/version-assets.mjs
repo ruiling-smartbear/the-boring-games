@@ -12,5 +12,13 @@ for(const file of await readdir(directory)){
   const output=source.replace(/(from\s*['"]\.\.?\/[^'"?]+\.js)(?:\?[^'"]*)?(['"])/g,`$1?v=${version}$2`);
   await writeFile(path,output);
 }
-const page=resolve(directory,'index.html'),html=await readFile(page,'utf8');
-await writeFile(page,html.replace(/(src="game\.js|href="style\.css)(?:\?[^"]*)?"/g,`$1?v=${version}"`));
+async function versionPages(dir){
+  for(const entry of await readdir(dir,{withFileTypes:true})){
+    const path=resolve(dir,entry.name);
+    if(entry.isDirectory()){await versionPages(path);continue;}
+    if(!entry.name.endsWith('.html'))continue;
+    const html=await readFile(path,'utf8');
+    await writeFile(path,html.replace(/(src="game\.js|href="style\.css)(?:\?[^"]*)?"/g,`$1?v=${version}"`));
+  }
+}
+await versionPages(directory);

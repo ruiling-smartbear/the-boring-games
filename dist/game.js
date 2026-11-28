@@ -1,3 +1,6 @@
+import {TactileGame,TACTILE_GAMES,crocTeeth} from './tactile-core.js';
+import {drawTactile} from './tactile-view.js';
+import {PIANO_MODES,playPianoCue} from './piano-audio.js';
 import {Game,clamp} from './core.js';
 import {OfficeGame,OFFICE_GAMES,wrapLayout,keyboardLayout} from './office-core.js';
 import {drawArt,preloadArt} from './assets.js';
@@ -13,6 +16,7 @@ const persist=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));
 const savedBest=read('little-break-best',{}),best=savedBest&&typeof savedBest==='object'?savedBest:{};
 activeSeconds=Number(read('little-break-seconds',0))||0;
 let soundOn=read('boring-sound',true)!==false;
+let pianoMode='free';
 let wrapMode=read('boring-wrap-mode','classic'),fruitMode=read('boring-fruit-mode','classic');
 if(!['classic','chain','row'].includes(wrapMode))wrapMode='classic';if(!['classic','zen','storm'].includes(fruitMode))fruitMode='classic';
 $('#game-count').textContent=String(GAMES.length);
@@ -28,6 +32,7 @@ function resize(){
   const r=canvas.getBoundingClientRect(),old=world;if(!r.width||!r.height)return;
   world=Math.max(400,r.width/r.height*360);const dpr=Math.min(window.devicePixelRatio||1,2);
   canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);game.width=world;
+  if(old!==world&&TACTILE_GAMES.includes(kind)){const ratio=world/old;for(const n of game.nodes)n.x*=ratio;for(const g of game.grains)g.x*=ratio;game.player.x*=ratio;for(const e of game.brawlers)e.x*=ratio;game.pointer=null;game.crocTeeth=crocTeeth(world);for(const m of game.melons)m.x*=ratio;}
   if(old!==world){if(game.status==='running')pause();if(game.kind==='wrap'){game.cells=wrapLayout(world);game.popQueue=[];}if(game.kind==='keys')game.keys=keyboardLayout(world);for(const b of game.balloons??[])b.x=Math.min(b.x,world-45);for(const f of game.fruits??[])f.x=clamp(f.x,35,world-35);if(game.kind==='merge'){const bounds=game.mergeBounds();game.mergeX=world/2;for(const b of game.mergeBalls)b.x=clamp(b.x,bounds.left+b.r,bounds.right-b.r);}}
   if(game.boss)game.boss.x=Math.min(game.boss.x,world-65);
 }
@@ -36,15 +41,21 @@ function refreshTime(){const total=Math.floor(activeSeconds);$('#time').textCont
 function saveProgress(){best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);}
 function showOverlay(title,copy,label){$('#overlay-title').textContent=title;$('#overlay-copy').textContent=copy;$('#start').textContent=label;$('#overlay').hidden=false;$('#pause').hidden=true;}
 function select(next){
-  kind=getGame(next)?next:'slack';const d=getGame(kind);game=OFFICE_GAMES.includes(kind)?new OfficeGame(kind,world):new Game(kind,world);game.wrapMode=wrapMode;game.fruitMode=fruitMode;savedOver=false;
+  kind=getGame(next)?next:'slack';const d=getGame(kind);game=OFFICE_GAMES.includes(kind)?new OfficeGame(kind,world):TACTILE_GAMES.includes(kind)?new TactileGame(kind,world):new Game(kind,world);game.wrapMode=wrapMode;game.fruitMode=fruitMode;savedOver=false;
   $('#game-title').textContent=d.name;$('#game-desc').textContent=d.description;$('#game-kicker').textContent=d.tag;$('#controls').textContent=d.controls;$('#hint').textContent=d.hint;
-  $('#screen').className='screen '+kind;$('#dino-options').hidden=kind!=='dino';$('#pause-key').textContent=kind==='keys'?'Esc':'P';$('#lives').hidden=!d.lives;$('#announcement').textContent='';canvas.setAttribute('aria-label',d.name+'，'+d.controls);
+  $('#screen').className='screen '+kind;$('#dino-options').hidden=kind!=='dino';$('#pause-key').textContent=['keys','piano'].includes(kind)?'Esc':'P';$('#lives').hidden=!d.lives;$('#announcement').textContent='';canvas.setAttribute('aria-label',d.name+'，'+d.controls);
   const artKeys={slack:['office-worker','bragging-boss','office-break'],brag:['bragging-boss','boss-stage','cow-balloon'],monkey:['monkey','monkey-jungle'],duck:['squeeze-duck'],fruit:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],merge:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],pins:['bragging-boss','boss-stage'],shark:['shark','boss-puffer','boss-octopus','boss-crab','sea-reef','sea-ruins','sea-abyss','rock']};
   preloadArt(artKeys[kind]??[]);
   for(const tab of document.querySelectorAll('.game-tab')){const on=tab.dataset.game===kind;tab.classList.toggle('selected',on);tab.setAttribute('aria-pressed',String(on));}
   showOverlay(d.intro,d.controls,'开玩！');updateModes();scores();resize();
 }
 function updateModes(){
+  $('#hippo-modes').hidden=kind!=='hippo';
+  for(const b of document.querySelectorAll('[data-hippo-food]'))b.setAttribute('aria-pressed',String(b.dataset.hippoFood===game.hippoFood));
+  $('#piano-modes').hidden=kind!=='piano';
+  if(kind!=='piano'||pianoMode!=='interstellar')$('#official-track').replaceChildren();
+  $('#official-track').hidden=kind!=='piano'||pianoMode!=='interstellar';
+  if(!$('#official-track').hidden)ensureOfficialTrack();
   $('#wrap-modes').hidden=kind!=='wrap';$('#fruit-modes').hidden=kind!=='fruit';
   for(const b of document.querySelectorAll('[data-wrap-mode]'))b.setAttribute('aria-pressed',String(b.dataset.wrapMode===wrapMode));
   for(const b of document.querySelectorAll('[data-fruit-mode]'))b.setAttribute('aria-pressed',String(b.dataset.fruitMode===fruitMode));
@@ -52,6 +63,18 @@ function updateModes(){
 }
 for(const button of document.querySelectorAll('[data-wrap-mode]'))button.addEventListener('click',()=>{wrapMode=button.dataset.wrapMode;persist('boring-wrap-mode',wrapMode);game.wrapMode=wrapMode;game.popQueue=[];for(const cell of game.cells)cell.queued=false;updateModes();canvas.focus({preventScroll:true});});
 for(const button of document.querySelectorAll('[data-fruit-mode]'))button.addEventListener('click',()=>{saveProgress();fruitMode=button.dataset.fruitMode;persist('boring-fruit-mode',fruitMode);select('fruit');start();});
+function ensureOfficialTrack(){
+  if($('#official-track a'))return;
+  const caption=document.createElement('p');caption.textContent='星际穿越 · Hans Zimmer / WaterTower Music。官方音源在新窗口聆听，小猫跟着你敲键起舞。';
+  const link=document.createElement('a');link.href='https://www.youtube.com/watch?v=vPA6T0la6uI';link.target='_blank';link.rel='noopener';link.textContent='打开官方音源';$('#official-track').replaceChildren(caption,link);
+}
+for(const button of document.querySelectorAll('[data-piano-mode]'))button.addEventListener('click',()=>{
+  pianoMode=PIANO_MODES.includes(button.dataset.pianoMode)?button.dataset.pianoMode:'free';game.pianoIndex=0;
+  for(const b of document.querySelectorAll('[data-piano-mode]'))b.setAttribute('aria-pressed',String(b===button));
+  updateModes();
+  canvas.focus({preventScroll:true});
+});
+for(const b of document.querySelectorAll('[data-hippo-food]'))b.addEventListener('click',()=>{game.hippoFood=b.dataset.hippoFood;for(const a of document.querySelectorAll('[data-hippo-food]'))a.setAttribute('aria-pressed',String(a===b));canvas.focus({preventScroll:true});});
 function scores(){
   const d=getGame(kind);if(d.lives){const lives=$('#lives');lives.textContent=d.lives.repeat(Math.max(0,game.hearts));lives.setAttribute('aria-label',`剩余 ${game.hearts} 次机会`);}
   $('#score').textContent=String(Math.floor(game.score)).padStart(5,'0');$('#best').textContent=String(Math.max(Number(best[kind])||0,Math.floor(game.score))).padStart(5,'0');
@@ -61,9 +84,9 @@ function start(){
   $('#overlay').hidden=true;$('#pause').hidden=false;canvas.focus({preventScroll:true});last=performance.now();scores();
   $('#screen').scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
-function pause(){if(game.status!=='running')return;game.status='paused';game.held=false;game.charge=0;showOverlay('歇一会儿','放心，老板也暂停了。','接着玩');saveProgress();scores();}
+function pause(){if(game.status!=='running')return;game.status='paused';game.held=false;game.directions?.clear();game.charge=0;showOverlay('歇一会儿','放心，老板也暂停了。','接着玩');saveProgress();scores();}
 $('#start').addEventListener('click',start);$('#pause').addEventListener('click',pause);
-$('#choose-game').addEventListener('click',()=>{pause();$('#game-shelf').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+$('#choose-game').addEventListener('click',()=>{if(document.body.dataset.standalone){location.href=new URL('./',document.baseURI).href;return;}pause();$('#game-shelf').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
 for(const button of document.querySelectorAll('.character'))button.addEventListener('click',()=>{character=Number(button.dataset.char);for(const b of document.querySelectorAll('.character')){const on=b===button;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}canvas.focus({preventScroll:true});});
 let pointer=null,keyDown=false;
 function point(e){const r=canvas.getBoundingClientRect();return {x:clamp((e.clientX-r.left)/r.width*world,0,world),y:clamp((e.clientY-r.top)/r.height*360,0,360)};}
@@ -71,8 +94,12 @@ canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;e
 canvas.addEventListener('pointermove',e=>{if(e.isPrimary&&game.status==='running')game.move?.(point(e));});
 function releasePointer(e){if(e.pointerId!==pointer)return;game.release();pointer=null;}
 canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('pointercancel',()=>{game.held=false;game.charge=0;pointer=null;});canvas.addEventListener('lostpointercapture',()=>{if(pointer!==null){game.held=false;game.charge=0;pointer=null;}});
-window.addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat){if(game.status==='running')pause();else if(game.status==='paused')start();return;}if(kind==='keys'&&game.status==='running'&&/^[a-z]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.isComposing&&document.activeElement===canvas){e.preventDefault();game.tapKey(null,e.key);return;}if(e.code==='KeyP'&&!e.repeat){if(game.status==='running')pause();else if(game.status==='paused')start();return;}if(!['Space','ArrowUp'].includes(e.code))return;if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();if(e.repeat||keyDown)return;keyDown=true;if(game.status==='running')game.press();else start();});
-window.addEventListener('keyup',e=>{if(['Space','ArrowUp'].includes(e.code)){keyDown=false;game.release();}});
+window.addEventListener('keydown',e=>{
+  const playing=game.status==='running'&&document.activeElement===canvas&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.isComposing;
+  if(playing&&kind==='piano'&&e.code!=='Escape'&&(e.key.length===1||['Enter','Backspace','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))){e.preventDefault();if(!e.repeat)game.playKey(e.code);return;}
+  if(playing&&kind==='brawl'&&game.keyDown(e.code)){e.preventDefault();return;}
+if(e.code==='Escape'&&!e.repeat){if(game.status==='running')pause();else if(game.status==='paused')start();return;}if(kind==='keys'&&game.status==='running'&&/^[a-z]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.isComposing&&document.activeElement===canvas){e.preventDefault();game.tapKey(null,e.key);return;}if(e.code==='KeyP'&&!e.repeat){if(game.status==='running')pause();else if(game.status==='paused')start();return;}if(!['Space','ArrowUp'].includes(e.code))return;if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();if(e.repeat||keyDown)return;keyDown=true;if(game.status==='running')game.press();else start();});
+window.addEventListener('keyup',e=>{game.keyUp?.(e.code);if(['Space','ArrowUp'].includes(e.code)){keyDown=false;game.release();}});
 window.addEventListener('blur',()=>{keyDown=false;pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('pagehide',saveProgress);
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
 function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
@@ -88,7 +115,7 @@ function drawBird(){rect(0,0,world,360,'#f3f5f2');for(let i=0;i<5;i++)cloud(((i*
 function draw(){
   ctx.setTransform(canvas.width/world,0,0,canvas.height/360,0,0);ctx.save();
   if(game.shake>0)ctx.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
-  if(OFFICE_GAMES.includes(kind))drawOffice(ctx,game,world);else if(kind==='bird')drawBird();else if(kind==='dino')drawDino();else drawShark(ctx,game,world);
+  if(TACTILE_GAMES.includes(kind))drawTactile(ctx,game,world);else if(OFFICE_GAMES.includes(kind))drawOffice(ctx,game,world);else if(kind==='bird')drawBird();else if(kind==='dino')drawDino();else drawShark(ctx,game,world);
   for(const w of game.waves){ctx.strokeStyle=kind==='shark'?`rgba(222,254,255,${Math.max(0,w.life*2)})`:`rgba(255,245,198,${Math.max(0,w.life*2.5)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,Math.PI*2);ctx.stroke();}
   for(const p of game.particles){ctx.globalAlpha=clamp(p.life*1.8,0,1);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(game.t+p.x*.01);if(kind==='fruit')ellipse(0,0,p.size*.5,p.size*.8,p.color);else rect(-p.size/2,-p.size/2,p.size,p.size,p.color);ctx.restore();}
   ctx.globalAlpha=1;
@@ -96,6 +123,17 @@ function draw(){
   ctx.restore();
 }
 function level(){
+  if(kind==='hippo')return `吃瓜 ${game.melonsFed} 块 · 套嘴 ${game.pumpkinsCaught} 次`;
+  if(kind==='slime')return '揉一揉，没有任何任务';
+  if(kind==='noodles')return `第 ${game.round} 碗 · ${game.folds} 根面`;
+  if(kind==='magnet')return `吸起 ${game.grainTotal} 粒小烦恼`;
+  if(kind==='mochi')return `第 ${game.round} 份 · 咚咚咚`;
+  if(kind==='rug')return `第 ${game.rugRound} 张 · 慢慢洗`;
+  if(kind==='piano')return `小猫演奏了 ${game.pianoIndex} 次`;
+  if(kind==='brawl')return `第 ${game.round} 波 · 纸片满天飞`;
+  if(kind==='magic')return '年度最没用魔术师';
+  if(kind==='croc')return game.crocClosed?'咬到了！再点一下开嘴':`第 ${game.round} 轮 · 哪颗是机关？`;
+
   if(kind==='slack')return game.bossPhase==='away'?`第 ${game.round} 次摸鱼 · 老板不在`:game.bossPhase==='warning'?'脚步声，快装忙！':'老板正在盯梢';
   if(kind==='brag')return `第 ${game.round} 场大饼发布会`;
   if(kind==='monkey')return `第 ${game.round} 波 · 打爆 ${game.popped} 个`;
@@ -114,6 +152,7 @@ function frame(now){
   if(running){activeSeconds+=dt;saveClock+=dt;if(saveClock>=3){saveProgress();saveClock=0;}scores();refreshTime();}
   if(game.status==='over'&&!savedOver){savedOver=true;best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);showOverlay('再来一把？',`${getGame(kind).end} 本局 ${Math.floor(game.score)} 分。`,'再玩！');$('#announcement').textContent=`游戏结束，本局 ${Math.floor(game.score)} 分。`;}
   $('#level').textContent=level();
+  for(const cue of game.musicCues??[])playPianoCue(cue,pianoMode,soundOn);if(game.musicCues)game.musicCues.length=0;
   for(const event of new Set(game.events))sound(event,soundOn);game.events.length=0;draw();requestAnimationFrame(frame);
 }
-select(location.hash.slice(1));refreshTime();requestAnimationFrame(frame);
+select(document.body.dataset.standalone||location.hash.slice(1));refreshTime();requestAnimationFrame(frame);

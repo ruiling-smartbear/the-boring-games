@@ -81,6 +81,29 @@ for(const width of [400,960]){
 }
 const wheel=new OfficeGame('pins',600,()=>.5);wheel.start();wheel.pins=[];wheel.pinsLeft=1;wheel.press();step(wheel,.25);assert.equal(wheel.round,2);assert.ok(wheel.score>=100);
 const collisionWheel=new OfficeGame('pins',600,()=>.5);collisionWheel.start();collisionWheel.pins=[Math.PI/2-.165];collisionWheel.press();step(collisionWheel,.2);assert.equal(collisionWheel.hearts,2);assert.equal(collisionWheel.pinsLeft,6);assert.equal(collisionWheel.round,1);
-assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,12);
+assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,22);
 for(const path of Object.values(ART))if(path)assert.ok(existsSync(new URL('dist/'+path,import.meta.url)),path);
-console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 12 distinct games and all artwork paths.');
+console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 22 distinct games and all artwork paths.');
+
+// New toys: test meaningful input/results, restart and paused state at both widths.
+const {TactileGame,TACTILE_GAMES,hippoMouth}=await import('./dist/tactile-core.js');
+const {PIANO_SCORES}=await import('./dist/piano-scores.js');
+const {pianoCue}=await import('./dist/piano-audio.js');
+for(const width of [400,960]){
+  const mud=new TactileGame('slime',width,()=>.5);mud.start();const original=mud.nodes.map(n=>({...n}));mud.press({x:width/2,y:94});mud.move({x:width/2+70,y:60});step(mud,1);assert.ok(mud.score>0);assert.ok(mud.nodes.some((n,i)=>Math.hypot(n.x-original[i].x,n.y-original[i].y)>10));mud.release();step(mud,5);assert.ok(mud.nodes.every((n,i)=>Math.hypot(n.x-original[i].x,n.y-original[i].y)<2));
+  const noodles=new TactileGame('noodles',width);noodles.start();for(let i=0;i<6;i++){noodles.press();step(noodles,.6);noodles.release();}assert.equal(noodles.round,2);assert.equal(noodles.folds,1);assert.ok(noodles.score>100);
+  const magnet=new TactileGame('magnet',width,()=>.5);magnet.start();magnet.press({x:width/2,y:175});step(magnet,3);assert.ok(magnet.grainTotal>50);magnet.release();step(magnet,3);assert.ok(magnet.grains.every(g=>g.y<=313&&g.x>=25&&g.x<=width-25));
+  const mochi=new TactileGame('mochi',width);mochi.start();mochi.release();assert.equal(mochi.hits,0);for(let i=0;i<10;i++){mochi.press();step(mochi,.1);mochi.release();}assert.equal(mochi.round,2);assert.equal(mochi.hits,10);
+  const rug=new TactileGame('rug',width);rug.start();rug.press({x:27,y:78});for(let y=78;y<302;y+=22)rug.move({x:(Math.round((y-78)/22)%2)?27:width-27,y});rug.release();assert.ok(rug.rugRound>1||rug.washed>250);const washed=rug.washed;rug.move({x:width/2,y:180});assert.equal(rug.washed,washed);
+  const piano=new TactileGame('piano',width);piano.start();for(const key of ['KeyK','KeyU','Space','KeyK','KeyU'])piano.playKey(key);assert.equal(piano.pianoIndex,5);assert.equal(piano.musicCues.length,5);assert.equal(pianoCue(piano.musicCues[0],'bumblebee').notes[0],PIANO_SCORES.bumblebee.events[0].notes[0]);
+  const magic=new TactileGame('magic',width);magic.start();magic.press();magic.release();step(magic,1.3);assert.equal(magic.magicState,'reveal');assert.equal(magic.score,10);assert.equal(magic.trick,1);
+  const brawl=new TactileGame('brawl',width);brawl.start();brawl.brawlers=[{x:brawl.player.x+40,y:270,hp:2,vx:0,vy:0,flash:0,attack:1}];brawl.keyDown('KeyK');assert.equal(brawl.brawlers[0].out,true);assert.ok(brawl.score>=40);brawl.keyDown('KeyD');step(brawl,.2);brawl.keyUp('KeyD');assert.ok(brawl.player.x>width*.3);
+  const croc=new TactileGame('croc',width,()=>.5);croc.start();croc.press(croc.crocTeeth[0]);croc.release();assert.equal(croc.score,5);croc.press(croc.crocTeeth[0]);croc.release();assert.equal(croc.score,5);croc.press(croc.crocTeeth[6]);croc.release();assert.equal(croc.crocClosed,true);croc.press();croc.release();assert.equal(croc.crocClosed,true);step(croc,.7);croc.press();croc.release();assert.equal(croc.round,2);assert.equal(croc.crocClosed,false);
+  const hippo=new TactileGame('hippo',width);hippo.start();hippo.t=.5;let mouth=hippoMouth(hippo);hippo.melons=[{...mouth,vx:0,vy:0,angle:0,life:1,type:'melon'}];hippo.update(.001);assert.equal(hippo.fed,1);assert.equal(hippo.score,40);
+  hippo.t=2.4;mouth=hippoMouth(hippo);hippo.melons=[{...mouth,vx:0,vy:0,angle:0,life:1,type:'melon'}];hippo.update(.001);assert.equal(hippo.fed,1);hippo.melons=[{...mouth,vx:0,vy:0,angle:0,life:1,type:'pumpkin'}];hippo.update(.001);assert.equal(hippo.fed,2);assert.ok(hippo.pumpkinRing>2);
+  hippo.melons=[{x:20,y:321,vx:0,vy:0,angle:0,life:1,type:'melon'}];hippo.update(.001);assert.equal(hippo.splashes,1);assert.equal(hippo.status,'running');
+  for(const kind of TACTILE_GAMES){const toy=new TactileGame(kind,width);toy.start();toy.press();step(toy,.1);toy.release();toy.status='paused';const snapshot=[toy.t,toy.score];step(toy,2);assert.deepEqual([toy.t,toy.score],snapshot);toy.start();assert.equal(toy.score,0);assert.ok(toy.nodes.every(n=>Number.isFinite(n.x+n.y)));}
+}
+for(const track of Object.values(PIANO_SCORES)){assert.ok(track.events.length>40);let previous=-1;for(const event of track.events){assert.ok(event.at>=previous);previous=event.at;assert.equal(event.notes.length,event.noteDurations.length);assert.ok(event.notes.every(n=>Number.isInteger(n)&&n>=21&&n<=108));assert.ok(event.noteDurations.every(n=>n>0));}}
+assert.deepEqual(pianoCue({step:0,index:0},'interstellar').notes,[]);
+console.log('Passed: soft-body recovery, noodle folds, magnet gravity, mochi input, continuous cleaning, score-driven piano, magic reveal, brawler knockout, crocodile trap/reopen, hippo mouth timing/pumpkin ring, all toy pause/restart and score integrity.');
