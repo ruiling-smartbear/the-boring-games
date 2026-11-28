@@ -1,7 +1,9 @@
-import {DogGame,drawDog} from './dog.js';
+import {DogGame,DOG_BREEDS} from './dog.js';
+import {drawDog} from './dog-view.js';
 import {DinoGame,DINO_SKILLS,DINO_BOSSES} from './dino-core.js';
 import {TilesGame,drawTiles} from './tiles.js';
-import {PizzaGame,drawPizza} from './pizza.js';
+import {PizzaGame} from './pizza.js';
+import {drawPizza} from './pizza-view.js';
 import {drawDuck,drawMerge,drawDino as drawMoyuDino,drawMoyuShark,drawBrag} from './moyu-arcade-view.js';
 import {GuessGame} from './guess-core.js';
 import {drawGuess} from './guess-view.js';
@@ -36,11 +38,12 @@ const persist=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));
 const savedBest=read('little-break-best',{}),best=savedBest&&typeof savedBest==='object'?savedBest:{};
 activeSeconds=Number(read('little-break-seconds',0))||0;
 let soundOn=read('boring-sound',true)!==false;
+let dogSelection=read('boring-dog-breed','shiba');if(!DOG_BREEDS.some(b=>b.id===dogSelection))dogSelection='shiba';
 let pianoMode='free';let streetXP=Math.max(0,Number(read('boring-street-xp',0))||0);
 let wrapColor=read('boring-wrap-color','blue');if(!WRAP_COLORS.some(c=>c.id===wrapColor))wrapColor='blue';
 let wrapMode=read('boring-wrap-mode','classic'),fruitMode=read('boring-fruit-mode','classic');
 if(!['classic','chain','row'].includes(wrapMode))wrapMode='classic';if(!['classic','zen','storm'].includes(fruitMode))fruitMode='classic';
-$('#game-count').textContent=String(GAMES.length);$('#screen').append($('#street-skills'),$('#dino-tools'));
+$('#game-count').textContent=String(GAMES.length);$('#screen').append($('#street-skills'),$('#dino-tools'),$('#dog-tools'));
 function updateSoundButton(){$('#sound').textContent=soundOn?'有耳机':'没耳机';$('#sound').setAttribute('aria-pressed',String(soundOn));}
 updateSoundButton();$('#sound').addEventListener('click',()=>{soundOn=!soundOn;persist('boring-sound',soundOn);if(soundOn)unlockSound();updateSoundButton();});
 for(const item of GAMES){
@@ -66,7 +69,7 @@ function refreshTime(){const total=Math.floor(activeSeconds);$('#time').textCont
 function saveProgress(){if(kind==='brawl'){streetXP=Math.max(streetXP,game.experience);persist('boring-street-xp',streetXP);}best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);}
 function showOverlay(title,copy,label){$('#overlay-title').textContent=title;$('#overlay-copy').textContent=copy;$('#start').textContent=label;$('#overlay').hidden=false;$('#pause').hidden=true;}
 function select(next){
-  kind=getGame(next)?next:'slack';const d=getGame(kind);game=kind==='walkhuman'?new DogGame(kind,world):kind==='tiles2048'?new TilesGame(kind,world):kind==='pizza'?new PizzaGame(kind,world):kind==='dino'?new DinoGame(kind,world):kind==='guesswho'?new GuessGame(kind,world):kind==='mousetrap'?new MouseGame(kind,world):kind==='brawl'?new StreetGame(kind,world):kind==='scratch'?new ScratchGame(kind,world):CRITTER_GAMES.includes(kind)?new CritterGame(kind,world):SILLY_GAMES.includes(kind)?new SillyGame(kind,world):PLAYHOUSE_GAMES.includes(kind)?new PlayhouseGame(kind,world):ANIMAL_GAMES.includes(kind)?new AnimalGame(kind,world):OFFICE_GAMES.includes(kind)?new OfficeGame(kind,world):TACTILE_GAMES.includes(kind)?new TactileGame(kind,world):new Game(kind,world);if(kind==='dino')game.character=character;if(kind==='brawl'){game.experience=streetXP;game.learned=Object.keys(STREET_SKILLS).filter(id=>streetXP>=STREET_SKILLS[id].need);}game.wrapMode=wrapMode;game.wrapColor=wrapColor;game.fruitMode=fruitMode;savedOver=false;
+  kind=getGame(next)?next:'slack';const d=getGame(kind);game=kind==='walkhuman'?new DogGame(kind,world):kind==='tiles2048'?new TilesGame(kind,world):kind==='pizza'?new PizzaGame(kind,world):kind==='dino'?new DinoGame(kind,world):kind==='guesswho'?new GuessGame(kind,world):kind==='mousetrap'?new MouseGame(kind,world):kind==='brawl'?new StreetGame(kind,world):kind==='scratch'?new ScratchGame(kind,world):CRITTER_GAMES.includes(kind)?new CritterGame(kind,world):SILLY_GAMES.includes(kind)?new SillyGame(kind,world):PLAYHOUSE_GAMES.includes(kind)?new PlayhouseGame(kind,world):ANIMAL_GAMES.includes(kind)?new AnimalGame(kind,world):OFFICE_GAMES.includes(kind)?new OfficeGame(kind,world):TACTILE_GAMES.includes(kind)?new TactileGame(kind,world):new Game(kind,world);if(kind==='walkhuman')game.chooseBreed(dogSelection);if(kind==='dino')game.character=character;if(kind==='brawl'){game.experience=streetXP;game.learned=Object.keys(STREET_SKILLS).filter(id=>streetXP>=STREET_SKILLS[id].need);}game.wrapMode=wrapMode;game.wrapColor=wrapColor;game.fruitMode=fruitMode;savedOver=false;
   $('#game-title').textContent=d.name;$('#game-avatar').src=d.art??ART[{slack:'office-worker',brag:'bragging-boss',monkey:'monkey',duck:'squeeze-duck',shark:'shark',bird:'bird',dino:'dino-trex',fruit:'fruit-watermelon',merge:'fruit-watermelon'}[kind]]??'art/moyu-hippo-icon.svg';$('#game-desc').textContent=d.description;$('#game-kicker').textContent=d.tag;$('#controls').textContent=d.controls;$('#hint').textContent=d.hint;
   $('#screen').className='screen '+kind;$('#dino-options').hidden=kind!=='dino';$('#pause-key').textContent=['keys','piano'].includes(kind)?'Esc':'P';$('#lives').hidden=!d.lives;$('#announcement').textContent='';canvas.setAttribute('aria-label',d.name+'，'+d.controls);
   const artKeys={walkhuman:['moyu-pocket-room'],tiles2048:['moyu-pocket-room'],pizza:['moyu-snack-stall'],dino:['moyu-pocket-room'],guesswho:['moyu-pocket-room'],mousetrap:['moyu-pocket-room'],beaver:['moyu-hippo-pond'],penguin:['moyu-hippo-pond'],fox:['moyu-pocket-room'],octopus:['moyu-hippo-pond'],koi:['moyu-hippo-pond'],brawl:['moyu-pocket-room'],slime:['moyu-bear-bathroom'],mochi:['moyu-snack-stall'],alpaca:['moyu-pocket-room'],hippo:['moyu-hippo-pond'],croc:['moyu-hippo-pond'],piano:['moyu-music-room'],pouch:['moyu-pocket-room'],wrap:['moyu-pocket-room'],pigblanket:['moyu-pocket-room'],giraffehat:['moyu-pocket-room'],pigeon:['moyu-pocket-room'],bearwash:['moyu-bear-bathroom'],sandapao:['moyu-snack-stall'],slack:['office-worker','bragging-boss','office-break'],brag:['moyu-snack-stall'],monkey:['monkey','monkey-jungle'],duck:['moyu-bear-bathroom'],fruit:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],merge:['moyu-snack-stall'],pins:['bragging-boss','boss-stage'],shark:[]};
@@ -75,7 +78,7 @@ function select(next){
   showOverlay(d.name,d.controls,'开玩！');updateModes();scores();resize();
 }
 function updateModes(){
-  $('#pizza-tools').hidden=kind!=='pizza';$('#tiles-tools').hidden=kind!=='tiles2048';$('#dino-tools').hidden=kind!=='dino';$('#street-skills').hidden=kind!=='brawl';$('#guess-modes').hidden=kind!=='guesswho';$('#mouse-tools').hidden=kind!=='mousetrap';$('#mouse-levels').hidden=kind!=='mousetrap';$('#koi-food').hidden=kind!=='koi';$('#scratch-tools').hidden=kind!=='scratch';$('#scratch-result').hidden=true;
+  $('#dog-tools').hidden=kind!=='walkhuman';$('#pizza-tools').hidden=kind!=='pizza';$('#tiles-tools').hidden=kind!=='tiles2048';$('#dino-tools').hidden=kind!=='dino';$('#street-skills').hidden=kind!=='brawl';$('#guess-modes').hidden=kind!=='guesswho';$('#mouse-tools').hidden=kind!=='mousetrap';$('#mouse-levels').hidden=kind!=='mousetrap';$('#koi-food').hidden=kind!=='koi';$('#scratch-tools').hidden=kind!=='scratch';$('#scratch-result').hidden=true;
   if(kind==='scratch'){for(const b of document.querySelectorAll('[data-scratch-size]'))b.setAttribute('aria-pressed',String(Number(b.dataset.scratchSize)===game.brush));for(const b of document.querySelectorAll('[data-scratch-pattern]'))b.setAttribute('aria-pressed',String(b.dataset.scratchPattern===game.pattern));}
   $('#wrap-colors').hidden=kind!=='wrap';
   for(const b of document.querySelectorAll('[data-wrap-color]'))b.setAttribute('aria-pressed',String(b.dataset.wrapColor===wrapColor));
@@ -120,12 +123,17 @@ for(const b of document.querySelectorAll('[data-koi-food]'))b.addEventListener('
 $('#copy-frame').addEventListener('click',async()=>{const b=$('#copy-frame');try{draw();if(!navigator.clipboard?.write||typeof ClipboardItem==='undefined')throw new Error('clipboard unavailable');const png=new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('no image')),'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);b.textContent='已复制';}catch{b.textContent='请截图';}setTimeout(()=>b.textContent='复制',1600);});
 for(const b of document.querySelectorAll('[data-guess-mode]'))b.addEventListener('click',()=>{if(kind==='guesswho'){saveProgress();game.setMode(b.dataset.guessMode);canvas.focus({preventScroll:true});}});
 for(const b of document.querySelectorAll('[data-street-skill]'))b.addEventListener('click',()=>{if(kind==='brawl'){game.skill(b.dataset.streetSkill);canvas.focus({preventScroll:true});}});
-for(const b of document.querySelectorAll('[data-pizza-ingredient]'))b.addEventListener('click',()=>{if(kind==='pizza'){game.ingredient=b.dataset.pizzaIngredient;canvas.focus({preventScroll:true});}});
+for(const breed of DOG_BREEDS){const b=document.createElement('button');b.dataset.dogBreed=breed.id;b.setAttribute('aria-pressed','false');b.innerHTML=`<img src="${breed.art}" alt=""><span>${breed.name}</span>`;b.addEventListener('click',()=>{if(kind==='walkhuman'&&game.chooseBreed(breed.id)){dogSelection=breed.id;persist('boring-dog-breed',dogSelection);canvas.focus({preventScroll:true});}});$('#dog-breeds').append(b);}
+$('#dog-enter').addEventListener('click',()=>{if(kind==='walkhuman'){game.enterRace();canvas.focus({preventScroll:true});}});
+$('#dog-reselect').addEventListener('click',()=>{if(kind==='walkhuman'){saveProgress();game.start();savedOver=false;$('#overlay').hidden=true;$('#pause').hidden=false;canvas.focus({preventScroll:true});}});
+for(const b of document.querySelectorAll('[data-pizza-ingredient]'))b.addEventListener('click',()=>{if(kind==='pizza'){game.ingredient=b.dataset.pizzaIngredient;game.events.push('pizza-bowl');canvas.focus({preventScroll:true});}});
 $('#pizza-bake').addEventListener('click',()=>{if(kind==='pizza'){game.bake();canvas.focus({preventScroll:true});}});$('#pizza-next').addEventListener('click',()=>{if(kind==='pizza')game.next();});
 $('#pizza-blow').addEventListener('pointerdown',e=>{if(kind==='pizza'&&game.phase==='bake'){e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);game.held=true;canvas.focus({preventScroll:true});}});for(const type of ['pointerup','pointercancel','lostpointercapture'])$('#pizza-blow').addEventListener(type,()=>{if(kind==='pizza')game.held=false;});
 $('#tiles-undo').addEventListener('click',()=>{if(kind==='tiles2048'){game.undo();savedOver=false;$('#overlay').hidden=true;$('#pause').hidden=false;canvas.focus({preventScroll:true});}});for(const b of document.querySelectorAll('[data-tile-direction]'))b.addEventListener('click',()=>{if(kind==='tiles2048'){game.shift(b.dataset.tileDirection);canvas.focus({preventScroll:true});}});
 $('#dino-skill').addEventListener('click',()=>{if(kind==='dino'){game.ability();canvas.focus({preventScroll:true});}});
 function refreshGameTools(){
+ if(kind==='walkhuman'){$('#dog-breeds').hidden=game.racePhase!=='lineup';$('#dog-tools').classList.toggle('dog-selecting',game.racePhase==='lineup');for(const b of document.querySelectorAll('[data-dog-breed]')){b.disabled=game.racePhase!=='lineup';b.setAttribute('aria-pressed',String(b.dataset.dogBreed===game.breed));}$('#dog-enter').hidden=game.racePhase!=='lineup';$('#dog-enter').disabled=game.status!=='running';$('#dog-reselect').hidden=game.racePhase==='lineup';const selected=DOG_BREEDS.find(b=>b.id===game.breed);if($('#game-avatar').getAttribute('src')!==selected.art)$('#game-avatar').src=selected.art;}
+
  if(kind==='dino'){$('#dino-skill').disabled=game.cooldown>0||game.status!=='running';$('#dino-skill').textContent=DINO_SKILLS[game.character]+' E'+(game.cooldown>0?' · '+game.cooldown.toFixed(1):'');}
  if(kind==='tiles2048')$('#tiles-undo').disabled=!game.history;
  if(kind==='pizza'){for(const b of document.querySelectorAll('[data-pizza-ingredient]')){b.hidden=game.phase!=='topping';b.setAttribute('aria-pressed',String(game.ingredient===b.dataset.pizzaIngredient));}$('#pizza-bake').hidden=!['topping','bake'].includes(game.phase);$('#pizza-bake').disabled=game.phase==='topping'&&game.toppings.length<6;$('#pizza-bake').textContent=game.phase==='bake'?'出炉':'入炉';$('#pizza-blow').hidden=game.phase!=='bake';$('#pizza-next').hidden=game.phase!=='served';}
@@ -187,7 +195,7 @@ function draw(){
   ctx.restore();
 }
 function level(){
-  if(kind==='walkhuman')return `${game.checkpoint}/4 · ${Math.ceil(game.remaining)}s`;
+  if(kind==='walkhuman')return game.racePhase==='racing'?`第 ${game.rank} 名 · ${game.checkpoint}/4 · ${Math.ceil(game.remaining)}s`:'';
   if(kind==='tiles2048')return `${game.moves} 步`;
   if(kind==='pizza')return {draw:'1/4 画饼',dough:'2/4 饼皮',topping:'3/4 撒料',bake:'4/4 吹牛加火',present:'出炉',served:'完成'}[game.phase];
   if(kind==='guesswho')return `${game.correct} / ${game.guesses}`;
@@ -237,7 +245,7 @@ function level(){
 function frame(now){
   const dt=Math.min((now-last)/1000,.05)||0;last=now;const running=game.status==='running';game.update(dt);
   if(running){activeSeconds+=dt;saveClock+=dt;if(saveClock>=3){saveProgress();saveClock=0;}scores();refreshTime();}
-  if(game.status==='over'&&!savedOver){savedOver=true;best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);showOverlay('结束',`${game.failure?game.failure+' · ':''}${Math.floor(game.score)} ${getGame(kind).unit??'分'}`,'再玩！');$('#announcement').textContent=`游戏结束，本局 ${Math.floor(game.score)} ${getGame(kind).unit??'分'}。`;}
+  if(game.status==='over'&&!savedOver){savedOver=true;best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);showOverlay('结束',`${game.failure||game.result?(game.failure||game.result)+' · ':''}${Math.floor(game.score)} ${getGame(kind).unit??'分'}`,'再玩！');$('#announcement').textContent=`游戏结束，本局 ${Math.floor(game.score)} ${getGame(kind).unit??'分'}。`;}
   const hud=level();$('#level').textContent=hud;$('#level').hidden=!hud;refreshGameTools();
   if(kind==='bearwash'){
     $('#bear-care').hidden=game.bearStage!==2;$('#new-bear').disabled=game.bearStage!==2;

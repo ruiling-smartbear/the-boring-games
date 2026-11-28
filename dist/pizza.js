@@ -1,23 +1,49 @@
 import {clamp} from './core.js';
-import {paperOval as oval,paperBox as box,line,text} from './playhouse-view.js';
-import {drawPaperStage} from './assets.js';
+
 export function insidePizza(p,path){let inside=false;for(let i=0,j=path.length-1;i<path.length;j=i++){const a=path[i],b=path[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;}return inside;}
+export function pizzaBounds(path){if(!path.length)return {x:0,y:0,w:1,h:1,cx:0,cy:0};const xs=path.map(p=>p.x),ys=path.map(p=>p.y),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(1,Math.max(...xs)-x),h=Math.max(1,Math.max(...ys)-y);return{x,y,w,h,cx:x+w/2,cy:y+h/2};}
+export function pizzaPose(g){const b=pizzaBounds(g.path);return{cx:g.width/2,cy:181,scale:Math.min((g.width-112)/b.w,172/b.h,1.4),source:b};}
+export const pizzaBowls=w=>['cheese','tomato','pepper','meat'].map((type,i)=>({type,x:w/2+(i-1.5)*Math.min(81,(w-84)/4),y:302,r:24}));
+
 export class PizzaGame{
  constructor(kind='pizza',width=960,random=Math.random){this.kind=kind;this.width=width;this.random=random;this.reset();}
- reset(){Object.assign(this,{status:'ready',t:0,score:0,held:false,charge:0,shake:0,events:[],particles:[],waves:[],toast:'',toastTimer:0,pointer:null,round:1,baked:0});this.newPizza();}
- newPizza(){Object.assign(this,{phase:'draw',path:[],toppings:[],ingredient:'cheese',bakeTime:0,heat:0,timer:0,cooldown:0,burnt:false});}
+ reset(){Object.assign(this,{status:'ready',t:0,score:0,held:false,charge:0,shake:0,events:[],particles:[],waves:[],toast:'',toastTimer:0,pointer:null,round:1,baked:0,failure:''});this.newPizza();}
+ newPizza(){Object.assign(this,{phase:'draw',path:[],toppings:[],ingredient:'cheese',bakeTime:0,heat:0,timer:0,cooldown:0,burnt:false,ovenAge:0,serveAge:0,blowClock:0,fireClock:0,chalkClock:0,hand:null,puffs:[],flour:[],particles:[]});}
  start(){this.reset();this.status='running';}
- press(p){if(this.status!=='running')return;this.held=true;if(this.phase==='draw'){if(p){this.path=[];this.move(p);}else{this.path=Array.from({length:50},(_,i)=>{const a=i*Math.PI/25;return{x:this.width/2+Math.cos(a)*Math.min(126,this.width*.31),y:192+Math.sin(a)*99};});this.finishDrawing();}}else if(this.phase==='topping'){this.move(p??{x:this.width/2,y:191});if(!p)this.pointer=null;}}
- move(p){this.pointer=p;if(!this.held||this.status!=='running')return;if(this.phase==='draw'){const q={x:clamp(p.x,25,this.width-25),y:clamp(p.y,80,306)},last=this.path.at(-1);if(!last||Math.hypot(last.x-q.x,last.y-q.y)>3){if(this.path.length<500)this.path.push(q);}}else if(this.phase==='topping'&&insidePizza(p,this.path)&&this.cooldown<=0&&this.toppings.length<150){this.toppings.push({...p,type:this.ingredient,drop:.28});this.cooldown=.045;this.events.push('grain');}}
+ press(p){if(this.status!=='running')return;this.held=true;
+  if(this.phase==='draw'){if(p){this.path=[];this.move(p);}else{this.path=Array.from({length:50},(_,i)=>{const a=i*Math.PI/25;return{x:this.width/2+Math.cos(a)*Math.min(126,this.width*.31),y:192+Math.sin(a)*99};});this.finishDrawing();}}
+  else if(this.phase==='topping'){const bowl=p&&pizzaBowls(this.width).find(b=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+5);if(bowl){this.ingredient=bowl.type;this.held=false;this.events.push('pizza-bowl');return;}this.pointer=p??null;if(p)this.sprinkle(p);}
+ }
+ move(p){this.pointer=p;if(!this.held||this.status!=='running')return;
+  if(this.phase==='draw'){const q={x:clamp(p.x,25,this.width-25),y:clamp(p.y,80,278)},last=this.path.at(-1);if(!last||Math.hypot(last.x-q.x,last.y-q.y)>3){if(this.path.length<500)this.path.push(q);if(this.chalkClock<=0){this.events.push('pizza-chalk');this.chalkClock=.08;}}}
+  else if(this.phase==='topping')this.sprinkle(p);
+ }
+ sprinkle(p){if(this.cooldown>0||this.toppings.length>=150)return;const pose=pizzaPose(this),q={x:(p.x-pose.cx)/pose.scale+pose.source.cx,y:(p.y-pose.cy)/pose.scale+pose.source.cy};if(!insidePizza(q,this.path))return;
+  this.toppings.push({...q,type:this.ingredient,drop:.34,angle:(this.random()-.5)*2,size:.85+this.random()*.3,landed:false,bounce:0});this.hand={x:p.x+10,y:p.y-44,life:.3};this.cooldown=.065;this.events.push('pizza-sprinkle-'+this.ingredient);
+ }
  release(){if(this.status!=='running'){this.held=false;return;}this.held=false;if(this.phase==='draw')this.finishDrawing();}
- finishDrawing(){if(this.path.length<4)return;let area=0;for(let i=0;i<this.path.length;i++){const a=this.path[i],b=this.path[(i+1)%this.path.length];area+=a.x*b.y-b.x*a.y;}if(Math.abs(area)<2000){this.path=[];return;}this.phase='dough';this.timer=.75;this.events.push('squish');}
- bake(){if(this.status!=='running')return;if(this.phase==='topping'&&this.toppings.length>=6){this.phase='bake';this.bakeTime=0;this.held=false;}else if(this.phase==='bake'){this.burnt=this.bakeTime<4.5||this.bakeTime>7;this.phase='present';this.timer=1.15;this.events.push(this.burnt?'bonk':'chime');}}
+ finishDrawing(){if(this.path.length<4)return;let area=0;for(let i=0;i<this.path.length;i++){const a=this.path[i],b=this.path[(i+1)%this.path.length];area+=a.x*b.y-b.x*a.y;}if(Math.abs(area)<2000){this.path=[];return;}this.phase='dough';this.timer=.75;this.held=false;this.events.push('pizza-dough');
+  const p=pizzaPose(this);for(let i=0;i<20;i++)this.flour.push({x:p.cx+(this.random()-.5)*160,y:p.cy+(this.random()-.5)*90,vx:(this.random()-.5)*90,vy:-25-this.random()*50,life:.7,size:2+this.random()*4});
+ }
+ bake(){if(this.status!=='running')return;if(this.phase==='topping'&&this.toppings.length>=6){this.phase='bake';this.bakeTime=0;this.ovenAge=0;this.held=false;this.events.push('pizza-tray');}
+  else if(this.phase==='bake'){this.burnt=this.bakeTime<4.5||this.bakeTime>7;this.phase='present';this.timer=1.15;this.serveAge=0;this.held=false;this.events.push('pizza-tray');}
+ }
  next(){if(this.phase!=='served'||this.status!=='running')return;this.round++;this.newPizza();}
- update(dt){if(this.status!=='running')return;dt=clamp(dt,0,.05);this.t+=dt;this.cooldown=Math.max(0,this.cooldown-dt);for(const t of this.toppings)t.drop=Math.max(0,t.drop-dt);if(this.phase==='dough'){this.timer-=dt;if(this.timer<=0)this.phase='topping';}if(this.phase==='topping'&&this.held&&!this.pointer){const a=this.t*8;this.move({x:this.width/2+Math.cos(a)*(20+(this.t*73)%85),y:190+Math.sin(a)*(15+(this.t*61)%70)});this.pointer=null;}if(this.phase==='bake'){this.heat=clamp(this.heat+dt*(this.held?.42:-.4),0,1.5);this.bakeTime+=dt*this.heat;if(this.bakeTime>8)this.bake();}if(this.phase==='present'){this.timer-=dt;if(this.timer<=0){if(this.burnt){this.failure=this.bakeTime<4.5?'没烤熟':'烤糊了';this.status='over';}else{this.baked++;this.score+=100+Math.min(100,this.toppings.length*2)+Math.round((1-Math.min(1,Math.abs(5.7-this.bakeTime)/1.5))*50);this.phase='served';}}}}
- resize(old,width){const r=width/old;this.width=width;for(const p of [...this.path,...this.toppings])p.x*=r;this.pointer=null;}
-}
-export function drawPizza(c,g,w){const cream='#F3E2B9',ink='#333b41',gold='#E5A623',coral='#EF6D5A';c.fillStyle=cream;c.fillRect(0,0,w,360);drawPaperStage(c,'moyu-snack-stall',w,360);const drawing=g.phase==='draw';box(c,18,73,w-36,253,drawing?'#4b686b':'#bd996d',2);if(drawing){for(let i=0;i<15;i++)line(c,[[24+i*53,87+(i%3)*65],[42+i*53,83+(i%3)*65]],'#738c87',1);}
- if(g.path.length>1){c.beginPath();g.path.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));if(drawing){c.strokeStyle=cream;c.lineWidth=4;c.lineCap='round';c.stroke();}else{c.closePath();c.fillStyle=g.burnt?'#806341':'#e2bc7c';c.fill();c.lineWidth=7;c.strokeStyle='#b68b52';c.stroke();c.save();c.clip();c.lineWidth=14;c.strokeStyle=coral;c.stroke();for(let i=0;i<30;i++){const x=(i*83)%w,y=80+(i*41)%230;line(c,[[x,y],[x+9,y-4]],cream,1);}for(const p of g.toppings){const y=p.y-p.drop*80;if(p.type==='cheese'){line(c,[[p.x-6,y],[p.x+6,y+3]],'#f0dc8b',5);}else if(p.type==='tomato'){oval(c,p.x,y,9,8,coral,1);line(c,[[p.x-3,y-4],[p.x+2,y+3]],cream,1);}else if(p.type==='pepper'){line(c,[[p.x-6,y+3],[p.x-4,y-6],[p.x+4,y-5],[p.x+6,y+3]],'#739c70',4);}else{oval(c,p.x,y,7,6,'#a96e57',2);oval(c,p.x-2,y-1,1.5,1.5,cream,0,false);}}c.restore();}}
- if(g.phase==='bake'){for(let i=0;i<7;i++){const x=w/2-90+i*30;const h=15+g.heat*25+Math.sin(g.t*9+i)*8;const pts=[[x,318],[x-8,305],[x-3,318-h],[x+6,301],[x+13,318]];c.beginPath();pts.forEach(([px,py],j)=>j?c.lineTo(px,py):c.moveTo(px,py));c.fillStyle=i%2?coral:gold;c.fill();}c.save();c.globalAlpha=.3+Math.sin(g.t*8)*.05;box(c,18,73,w-36,253,coral,2);c.restore();box(c,w/2-100,310,200,9,'#a88c67',1);box(c,w/2-100+200*4.5/8,310,200*2.5/8,9,'#91CDB6',1);line(c,[[w/2-100+Math.min(1,g.bakeTime/8)*200,305],[w/2-100+Math.min(1,g.bakeTime/8)*200,324]],ink,3);}
- if(g.phase==='served'){for(let i=0;i<5;i++)line(c,[[w/2-50+i*25,99],[w/2-57+i*27,81]],gold,3);}if(drawing){box(c,w-53,284,21,9,cream,1);}
+ update(dt){if(this.status!=='running')return;dt=clamp(dt,0,.05);this.t+=dt;this.cooldown=Math.max(0,this.cooldown-dt);this.chalkClock=Math.max(0,this.chalkClock-dt);
+  if(this.hand)this.hand.life=Math.max(0,this.hand.life-dt);for(const f of this.flour){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=70*dt;f.life-=dt;}this.flour=this.flour.filter(f=>f.life>0);
+  for(const t of this.toppings){t.drop=Math.max(0,t.drop-dt);if(t.drop===0&&!t.landed){t.landed=true;t.bounce=.16;}t.bounce=Math.max(0,t.bounce-dt);}
+  for(const p of this.puffs){p.age+=dt;p.life-=dt;}this.puffs=this.puffs.filter(p=>p.life>0);
+  if(this.phase==='dough'){this.timer-=dt;if(this.timer<=0)this.phase='topping';}
+  if(this.phase==='topping'&&this.held){if(this.pointer)this.sprinkle(this.pointer);else{const p=pizzaPose(this),a=this.t*8;this.sprinkle({x:p.cx+Math.cos(a)*(20+(this.t*73)%85)*p.scale,y:p.cy+Math.sin(a)*(15+(this.t*61)%60)*p.scale});}}
+  if(this.phase==='bake'){this.ovenAge+=dt;this.heat=clamp(this.heat+dt*(this.held?.42:-.4),0,1.5);this.bakeTime+=dt*this.heat;this.blowClock-=dt;this.fireClock-=dt;
+   if(this.held&&this.blowClock<=0){this.puffs.push({age:0,life:.75,seed:this.random()});this.events.push('pizza-blow');this.blowClock=.28;}
+   if(this.heat>.25&&this.fireClock<=0){this.events.push('pizza-fire');this.fireClock=.65;}
+   if(this.bakeTime>8)this.bake();
+  }
+  if(this.phase==='present'||this.phase==='served')this.serveAge+=dt;
+  if(this.phase==='present'){this.timer-=dt;if(this.timer<=0){if(this.burnt){this.failure=this.bakeTime<4.5?'没烤熟':'烤糊了';this.events.push('pizza-burn');this.status='over';}
+   else{this.baked++;this.score+=100+Math.min(100,this.toppings.length*2)+Math.round((1-Math.min(1,Math.abs(5.7-this.bakeTime)/1.5))*50);this.phase='served';this.events.push('pizza-bell');}}
+  }
+ }
+ resize(old,width){const r=width/old;this.width=width;for(const p of [...this.path,...this.toppings])p.x*=r;if(this.hand)this.hand.x*=r;for(const f of this.flour)f.x*=r;this.pointer=null;}
 }

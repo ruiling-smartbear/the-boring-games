@@ -4,7 +4,8 @@ export function unlockSound(){try{context??=new (window.AudioContext||window.web
 export function audioContext(){return context;}
 export function sound(event,enabled){
   if(!enabled||!context||context.state!=='running')return;
-  const notes={fart:[105,32,.33],rattle:[210,155,.12],bubble:[370,160,.17],nibble:[820,480,.045],boing:[130,420,.24],splash:[250,70,.19],chime:[660,1320,.18],squish:[140,70,.14],stretch:[180,340,.12],pluck:[440,260,.12],grain:[800,500,.04],brush:[310,180,.09],thud:[120,45,.14],magic:[330,660,.17],bonk:[160,75,.1],pop:[590,75,.07],key:[240,90,.035],slice:[880,170,.08],quack:[510,160,.22],merge:[260,720,.15],drop:[190,110,.07],shot:[670,330,.045],eat:[290,560,.11],hurt:[160,65,.16],warning:[520,430,.12],blast:[95,35,.21],sheet:[350,880,.18],jump:[230,430,.08],flap:[310,450,.055],point:[580,780,.045]};
+  if(event.startsWith('pizza-')||event==='race-finish'){kitchenSound(event);return;}
+  const notes={kick:[82,38,.16],'race-count':[392,392,.07],'race-start':[523,1046,.18],'race-checkpoint':[659,1175,.14],'race-bump':[140,95,.07],fart:[105,32,.33],rattle:[210,155,.12],bubble:[370,160,.17],nibble:[820,480,.045],boing:[130,420,.24],splash:[250,70,.19],chime:[660,1320,.18],squish:[140,70,.14],stretch:[180,340,.12],pluck:[440,260,.12],grain:[800,500,.04],brush:[310,180,.09],thud:[120,45,.14],magic:[330,660,.17],bonk:[160,75,.1],pop:[590,75,.07],key:[240,90,.035],slice:[880,170,.08],quack:[510,160,.22],merge:[260,720,.15],drop:[190,110,.07],shot:[670,330,.045],eat:[290,560,.11],hurt:[160,65,.16],warning:[520,430,.12],blast:[95,35,.21],sheet:[350,880,.18],jump:[230,430,.08],flap:[310,450,.055],point:[580,780,.045]};
   if(/^gong[123]$/.test(event)){
     try{
       const slot=Number(event.slice(-1))-1,now=context.currentTime;
@@ -26,4 +27,24 @@ export function sound(event,enabled){
     if(event==='quack'){const filter=context.createBiquadFilter();filter.type='bandpass';filter.frequency.setValueAtTime(1100,now);filter.frequency.exponentialRampToValueAtTime(450,now+.22);filter.Q.value=4;oscillator.connect(filter);filter.connect(gain);}else oscillator.connect(gain);
     gain.connect(context.destination);oscillator.start(now);oscillator.stop(now+note[2]+.01);
   }catch{}
+}
+
+function kitchenSound(event){
+ try{
+  const now=context.currentTime;
+  const tone=(from,to,duration,volume=.04,type='triangle',delay=0)=>{const o=context.createOscillator(),g=context.createGain(),t=now+delay;o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(context.destination);o.start(t);o.stop(t+duration+.02);};
+  const noise=(duration,volume,cutoff,type='lowpass')=>{const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);const n=context.createBufferSource(),f=context.createBiquadFilter(),g=context.createGain();n.buffer=buffer;f.type=type;f.frequency.setValueAtTime(cutoff,now);f.frequency.exponentialRampToValueAtTime(Math.max(80,cutoff*.5),now+duration);f.Q.value=.7;g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(volume,now+.008);g.gain.exponentialRampToValueAtTime(.0001,now+duration);n.connect(f);f.connect(g);g.connect(context.destination);n.start(now);n.stop(now+duration+.01);};
+  if(event==='pizza-chalk'){noise(.055,.028,2400,'highpass');return;}
+  if(event==='pizza-sprinkle-cheese'){tone(1100,650,.045,.016);noise(.045,.032,1800,'highpass');return;}
+  if(event==='pizza-sprinkle-tomato'){tone(240,95,.095,.045);noise(.055,.028,700);return;}
+  if(event==='pizza-sprinkle-pepper'){tone(790,410,.055,.026);noise(.035,.02,2100,'highpass');return;}
+  if(event==='pizza-sprinkle-meat'){tone(170,75,.075,.04);noise(.045,.025,900,'bandpass');return;}
+  if(event==='pizza-dough'){tone(95,45,.16,.065);noise(.11,.045,740);return;}
+  if(event==='pizza-bowl'){tone(760,530,.09,.03);return;}
+  if(event==='pizza-tray'){tone(150,95,.12,.045);tone(640,610,.18,.018,'sine',.025);noise(.055,.025,1100);return;}
+  if(event==='pizza-blow'){noise(.18,.065,1150);tone(145,105,.15,.018);return;}
+  if(event==='pizza-fire'){noise(.07,.03,2300,'highpass');tone(160,90,.065,.012);return;}
+  if(event==='pizza-bell'||event==='race-finish'){for(const [i,note]of [659.25,830.61,987.77].entries())tone(note,note,.23,.04,'sine',i*.09);return;}
+  if(event==='pizza-burn'){tone(180,65,.25,.055);noise(.12,.04,800);}
+ }catch{}
 }

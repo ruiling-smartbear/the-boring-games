@@ -1,5 +1,5 @@
 export const GAMES=[
-  {id:'walkhuman',name:'狗遛人',tag:'这次你牵他',art:'art/moyu-dog-icon.svg',icon:'🐕',color:'#bed3b4',description:'',intro:'狗遛人',controls:'WASD 移动 · 空格冲刺 · 拖动也能走',hint:'按小地图顺序打卡四处。等人跟上才算打卡，绳子拉太紧会累。长椅附近停下恢复体力，绕开水坑。120秒内带人走完。',end:'遛完了。'},
+  {id:'walkhuman',name:'狗遛人',tag:'四狗拉人比赛',art:'art/moyu-dog-icon.svg',icon:'🐕',color:'#bed3b4',description:'',intro:'狗遛人',controls:'选犬种上场 · WASD / 拖动 · 空格冲刺',hint:'柴犬均衡、柯基省体力、哈士奇冲得快但费劲、贵宾稳、腊肠长身短腿。四只狗各拉一位人，按小地图顺序打卡四处。长椅附近停下恢复体力，绕开水坑。所有对手实际寻路和跑完全程，按到达先后排名。',end:'遛完了。'},
   {id:'tiles2048',name:'纸片2048',tag:'再合一块',art:'art/moyu-2048-icon.svg',icon:'🔢',color:'#dacba7',description:'',intro:'纸片2048',controls:'方向键 / WASD · 滑动合并',hint:'相同数字合并。只有有效移动才生成新块，可以撤销一步。合到2048后仍可继续。',end:'棋盘满了。'},
   {id:'pizza',name:'吹牛烤披萨',tag:'把大饼烤熟',art:'art/moyu-pizza-icon.svg',icon:'🍕',color:'#e6c394',description:'',intro:'吹牛烤披萨',controls:'画轮廓 → 撒料 → 入炉 → 按住吹牛加火',hint:'画出闭合饼皮，至少撒六份料再入炉。按住空格或吹牛按钮加火，松开降温；火候条进绿区出炉，太早夹生，过头会糊。',end:'再烤一张。'},
   {id:'guesswho',name:'帘子后是谁',tag:'鞋子会骗人',art:'art/moyu-guess-icon.svg',icon:'🎭',color:'#bdc9b2',description:'猜人，掀帘。',intro:'帘子后是谁',controls:'点左 / 右 · 1 / 2 选择',hint:'选帅哥或美女。露出的鞋子和衣服不代表年龄；结果在选择前就已确定，揭晓后再猜下一轮。',end:'再猜。'},
@@ -26,7 +26,7 @@ export const GAMES=[
   {id:'magnet',name:'磁铁吸一切',tag:'收拾脑子',icon:'🧲',color:'#bbd4e2',description:'散成一地的铁屑，吸起来居然这么舒服。',intro:'给脑子做个大扫除。',controls:'按住拖动磁铁 · 松开撒落 · 空格自动吸',hint:'没有任务。吸一团，撒一地，再吸一团。',end:'继续吸。'},
   {id:'mochi',art:'art/moyu-mochi-icon.svg',name:'咚咚打年糕',tag:'一锤没烦恼',icon:'🔨',color:'#d6dfb8',description:'软乎乎的年糕，欠你一顿捶。',intro:'举起你的大木锤。',controls:'按住蓄力 · 松手咚一下',hint:'蓄得越久打得越重，十锤出一份。',end:'继续咚。'},
   {id:'rug',name:'地毯洗洗乐',tag:'脏得刚刚好',icon:'🧽',color:'#b9d9d2',description:'刷开灰尘，一点点把藏着的花纹洗出来。',intro:'今天的脏地毯到了。',controls:'按住拖动刷洗 · 按住空格自动刷',hint:'整条划过也洗得到。洗干净再送一张，没有倒计时。',end:'继续刷。'},
-  {id:'brawl',name:'纸片大闹街',tag:'第三拳给你拍飞',art:'art/moyu-brawl-icon.svg',icon:'🥊',color:'#e9c58f',description:'当一次纸片恶霸，和西瓜头、纸箱侠、蘑菇帽小孩大闹一条街，最后挑战大号 Boss。',intro:'放学了，纸片街开打。',controls:'WASD 移动 · 空格连招 · 触屏按住移动并出拳',hint:'靠近同一排再出拳，第三拳自动重击。Boss 头顶有血条，红地面是蓄力预警，W/S 上下走位躲开。每打飞 Boss 补一格体力。',end:'纸片恶霸也歇会儿。',lives:'💛'},
+  {id:'brawl',name:'纸片大闹街',tag:'拳打脚踢',art:'art/moyu-brawl-icon.svg',icon:'🥊',color:'#e9c58f',description:'当一次纸片恶霸，和西瓜头、纸箱侠、蘑菇帽小孩大闹一条街，最后挑战大号 Boss。',intro:'放学了，纸片街开打。',controls:'WASD 移动 · 空格连招 · 触屏按住移动连招',hint:'靠近同一排再出拳，第三下自动踢腿。Boss 头顶有血条，红地面是蓄力预警，W/S 上下走位躲开。每打飞 Boss 补一格体力。',end:'纸片恶霸也歇会儿。',lives:'💛'},
   {id:'magic',name:'无聊魔术大会',tag:'见证无聊',icon:'🎩',color:'#bbb9d4',description:'很隆重地，变一个毫无用处的魔术。',intro:'接下来是无聊的时刻。',controls:'点击 / 空格变魔术',hint:'期待可以有，奇迹不保证。每次都是一种新的无语。',end:'再变一个。'},
   {id:'slack',name:'摸鱼躲老板',tag:'职场生存',art:'art/office-worker-v1.png',icon:'🐟',color:'#b9dfc8',description:'按住偷偷摸鱼，老板一回头，赶紧装忙。',intro:'老板刚走，摸一条？',controls:'按住摸鱼 · 松开装忙',hint:'听见脚步声就松手。被抓三次下班，摸到大鱼额外加分。',end:'被老板发现了。下次装得像一点。',lives:'☕'},
   {id:'brag',art:'art/moyu-brag-icon.svg',name:'老板吹牛气球',tag:'专治画饼',icon:'🎈',color:'#ffc4ac',description:'老板越吹越大？点破他的上市梦。',intro:'这饼，我吃不下。',controls:'点击气球，戳破吹牛 · 空格也能戳',hint:'大饼飞走会少一次机会。每戳破十个，让老板的估值蒸发。',end:'有几张饼飞出去了。再戳一轮？',lives:'🎈'},

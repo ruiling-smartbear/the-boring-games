@@ -1,4 +1,5 @@
 import {clamp,hit} from './core.js';
+export const DINO_SCALE=.75;
 export const DINO_SKILLS=['咆哮','护盾冲撞','轻飘飘'];
 export const DINO_BOSSES=['盘旋翼龙','滚石甲龙','火羽翼龙'];
 export class DinoGame{
@@ -17,7 +18,7 @@ export class DinoGame{
  if(this.boss){const b=this.boss;b.x=this.width-88+Math.sin(this.t*1.2)*27;b.y=b.type===1?253:125+Math.sin(this.t*2)*45;b.clock-=dt;if(b.warn>0){b.warn-=dt;if(b.warn<=0){if(b.type===1)this.obstacles.push({x:b.x,y:250,w:42,h:40,type:'stone'});else this.enemyShots.push({x:b.x,y:b.target,vx:-270,w:34,h:17,type:b.type});}}if(b.clock<=0){b.warn=.8;b.target=b.type===2?(this.random()<.5?239:268):242;b.clock=b.type===0?2.1:2.6;this.events.push('warning');}
  this.shoot-=dt;if(this.shoot<=0){const x=131,y=this.y-30,dx=b.x-x,dy=b.y-y,n=Math.hypot(dx,dy)||1;this.shots.push({x,y,vx:dx/n*370,vy:dy/n*370});this.shoot=.65;}for(const q of this.shots){q.x+=q.vx*dt;q.y+=q.vy*dt;if(Math.hypot(q.x-b.x,q.y-b.y)<40){q.dead=true;b.hp--;this.events.push('point');}}this.shots=this.shots.filter(q=>!q.dead&&q.x<this.width+30);if(b.hp<=0){this.score+=200;this.stage++;this.hearts=Math.min(3,this.hearts+1);this.boss=null;this.enemyShots=[];this.shots=[];this.nextBoss=this.t+18;this.spawn=1.3;this.events.push('chime');}}
  else if(this.spawn<=0){const high=this.t>12&&this.random()<.24;this.obstacles.push({x:this.width+35,y:high?216:250,w:high?38:27,h:high?19:40,type:high?'fly':'cactus'});this.spawn=1.2+this.random()*.55;}
- const player={x:87,y:this.y-(this.crouch?23:38),w:25,h:this.crouch?21:34};for(const o of this.obstacles){o.x-=speed*dt;if(o.dead)continue;if(hit(player,{x:o.x+4,y:o.y+4,w:o.w-8,h:o.h-6})){if(this.character===1&&this.power>0){o.dead=true;this.score+=15;this.events.push('thud');}else{this.hurt();o.dead=true;}}}this.obstacles=this.obstacles.filter(o=>!o.dead&&o.x>-80);
+ const player={x:104-12.5*DINO_SCALE,y:this.y-(this.crouch?23:38)*DINO_SCALE,w:25*DINO_SCALE,h:(this.crouch?21:34)*DINO_SCALE};for(const o of this.obstacles){o.x-=speed*dt;if(o.dead)continue;if(hit(player,{x:o.x+4,y:o.y+4,w:o.w-8,h:o.h-6})){if(this.character===1&&this.power>0){o.dead=true;this.score+=15;this.events.push('thud');}else{this.hurt();o.dead=true;}}}this.obstacles=this.obstacles.filter(o=>!o.dead&&o.x>-80);
  for(const q of this.enemyShots){q.x+=q.vx*dt;if(hit(player,{x:q.x-q.w/2,y:q.y-q.h/2,w:q.w,h:q.h})){this.hurt();q.dead=true;}}this.enemyShots=this.enemyShots.filter(q=>!q.dead&&q.x>-40);
  }
  resize(old,width){const r=width/old;this.width=width;for(const o of this.obstacles)o.x*=r;for(const q of [...this.shots,...this.enemyShots])q.x*=r;if(this.boss)this.boss.x*=r;}
