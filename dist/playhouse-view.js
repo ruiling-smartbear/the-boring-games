@@ -2,7 +2,7 @@ import {BEAR_PARTS,BEAR_NAMES,bearFrame,snackLayout,snackSweetSpot} from './play
 import {drawPaperStage} from './assets.js';
 const ink='#333b41',cream='#F3E2B9',blue='#1756B8',mint='#91CDB6',coral='#EF6D5A',gold='#E5A623';
 export function line(c,points,color=ink,width=2){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}
-export function text(c,t,x,y,size=16,color=ink){c.fillStyle=color;c.font=`700 ${size}px "Chalkboard SE","Trebuchet MS","PingFang SC",sans-serif`;c.textAlign='center';c.fillText(t,x,y);}
+export function text(c,t,x,y,size=16,color=ink){if(y>=330)return;c.fillStyle=color;c.font=`700 ${size}px "Chalkboard SE","Trebuchet MS","PingFang SC",sans-serif`;c.textAlign='center';c.fillText(t,x,y);}
 export function ellipsePath(c,x,y,rx,ry,seed=0){c.beginPath();for(let i=0;i<=48;i++){const a=i*Math.PI/24,r=1+.018*Math.sin(i*2.3+seed)+.008*Math.cos(i*4.7+seed);const px=x+Math.cos(a)*rx*r,py=y+Math.sin(a)*ry*r;i?c.lineTo(px,py):c.moveTo(px,py);}c.closePath();}
 export function paperOval(c,x,y,rx,ry,color,seed=0,outline=true){
   ellipsePath(c,x,y,rx,ry,seed);c.fillStyle=color;c.fill();if(outline){c.lineWidth=1.8;c.strokeStyle=ink;c.stroke();}

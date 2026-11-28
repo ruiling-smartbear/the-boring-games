@@ -4,7 +4,7 @@ import {FRUITS,MERGE_RADII} from './office-core.js';
 const INK='#293b52';
 function box(c,x,y,w,h,r,fill,outline=INK,line=2){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(outline){c.strokeStyle=outline;c.lineWidth=line;c.stroke();}}
 function ellipse(c,x,y,rx,ry,fill){c.fillStyle=fill;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();}
-function label(c,text,x,y,size=16,color=INK,align='center'){c.fillStyle=color;c.font=`700 ${size}px "Trebuchet MS","PingFang SC",sans-serif`;c.textAlign=align;c.fillText(text,x,y);}
+function label(c,text,x,y,size=16,color=INK,align='center'){if(y>=330)return;c.fillStyle=color;c.font=`700 ${size}px "Trebuchet MS","PingFang SC",sans-serif`;c.textAlign=align;c.fillText(text,x,y);}
 function bubble(c,x,y,w,text,fill='#fff6d6',size=15){box(c,x-w/2,y-24,w,36,12,fill,INK,2);label(c,text,x,y,size);}
 function fallbackPerson(c,x,y,boss=false){ellipse(c,x,y-28,23,25,boss?'#ebad86':'#f4c5a3');box(c,x-34,y-8,68,75,18,boss?'#4c6e9f':'#f5c758');ellipse(c,x-8,y-30,2,3,INK);ellipse(c,x+8,y-30,2,3,INK);}
 function backdrop(c,key,w,a,b){const g=c.createLinearGradient(0,0,0,360);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,w,360);drawBackdrop(c,key,0,0,w,360);}

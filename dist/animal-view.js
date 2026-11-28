@@ -3,7 +3,7 @@ const ink='#343e43';
 function oval(c,x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),0,0,Math.PI*2);c.fill();}
 function box(c,x,y,w,h,color,r=9){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();}
 function line(c,points,color=ink,width=3){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}
-function text(c,t,x,y,size=16,color=ink){c.fillStyle=color;c.font=`700 ${size}px "Trebuchet MS","PingFang SC",sans-serif`;c.textAlign='center';c.fillText(t,x,y);}
+function text(c,t,x,y,size=16,color=ink){if(y>=330)return;c.fillStyle=color;c.font=`700 ${size}px "Trebuchet MS","PingFang SC",sans-serif`;c.textAlign='center';c.fillText(t,x,y);}
 function dotEyes(c,x,y,spread=25){for(const side of [-1,1])oval(c,x+side*spread/2,y,3.2,4.2,ink);}
 function fish(c,x,y,scale=1,rotten=false){
   c.save();c.translate(x,y);c.scale(scale,scale);c.fillStyle=rotten?'#64884d':'#80b5c7';c.beginPath();c.moveTo(-18,0);c.lineTo(-34,-14);c.lineTo(-34,14);c.closePath();c.fill();oval(c,0,0,26,13,rotten?'#a3b96a':'#a4d1dc');

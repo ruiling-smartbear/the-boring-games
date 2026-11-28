@@ -81,9 +81,9 @@ for(const width of [400,960]){
 }
 const wheel=new OfficeGame('pins',600,()=>.5);wheel.start();wheel.pins=[];wheel.pinsLeft=1;wheel.press();step(wheel,.25);assert.equal(wheel.round,2);assert.ok(wheel.score>=100);
 const collisionWheel=new OfficeGame('pins',600,()=>.5);collisionWheel.start();collisionWheel.pins=[Math.PI/2-.165];collisionWheel.press();step(collisionWheel,.2);assert.equal(collisionWheel.hearts,2);assert.equal(collisionWheel.pinsLeft,6);assert.equal(collisionWheel.round,1);
-assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,38);
+assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,39);
 for(const path of Object.values(ART))if(path)assert.ok(existsSync(new URL('dist/'+path,import.meta.url)),path);
-console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 38 distinct games and all artwork paths.');
+console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 39 distinct games and all artwork paths.');
 
 // New toys: test meaningful input/results, restart and paused state at both widths.
 const {TactileGame,TACTILE_GAMES,hippoMouth}=await import('./dist/tactile-core.js');
@@ -130,7 +130,7 @@ for(const width of [400,960]){
   for(const kind of ANIMAL_GAMES){const g=new AnimalGame(kind,width,()=>.5);g.start();g.press();step(g,.2);g.release();g.status='paused';const snapshot=JSON.stringify(g);step(g,3);assert.equal(JSON.stringify(g),snapshot);g.resize(width,width===400?960:400);assert.ok(Number.isFinite(g.width));g.start();assert.equal(g.score,kind==='capybara'?1:0);assert.equal(g.status,'running');}
 }
 const balanced=[{x:0,w:100},{x:20,w:100},{x:60,w:100}];assert.equal(stableTower(balanced),true);assert.equal(stableTower([...balanced,{x:80,w:100}]),false);
-console.log('Passed: independent random pouch outcomes for every guess, 16-cap tower/camera, cumulative center of mass, collapse/restart, bubble hits/overblow, seal timing/decoys, hamster storage/flight, animal pause/resize and 38-game regression.');
+console.log('Passed: independent random pouch outcomes for every guess, 16-cap tower/camera, cumulative center of mass, collapse/restart, bubble hits/overblow, seal timing/decoys, hamster storage/flight, animal pause/resize and 39-game regression.');
 
 // Rotten fish must end the run immediately; leaving it to the seal is safe.
 for(const width of [400,960]){
@@ -163,7 +163,7 @@ for(const width of [400,960]){
   const weak=new PlayhouseGame('sandapao',width);weak.start();weak.press();weak.release();step(weak,1.8);assert.equal(weak.status,'over');assert.ok(weak.failure.includes('太轻'));assert.equal(weak.gongHits,0);assert.equal(weak.score,0);
   for(const kind of PLAYHOUSE_GAMES){const g=new PlayhouseGame(kind,width,()=>.5);g.start();g.press();step(g,.1);g.release();g.status='paused';const snapshot=JSON.stringify(g);step(g,2);assert.equal(JSON.stringify(g),snapshot);g.resize(width,width===400?960:400);g.start();assert.equal(g.score,0);assert.equal(g.status,'running');}
 }
-console.log('Passed: local/continuous bear washing, black→panda→polar progression, keyboard completion, no completed-bear score farming, new bears, three distinct timed gongs, flour coating, manual pauseable syrup, single bowl awards, stronger throws, playhouse pause/restart and all 38 games.');
+console.log('Passed: local/continuous bear washing, black→panda→polar progression, keyboard completion, no completed-bear score farming, new bears, three distinct timed gongs, flour coating, manual pauseable syrup, single bowl awards, stronger throws, playhouse pause/restart and all 39 games.');
 
 assert.equal(typeof (await import('./dist/playhouse-view.js')).drawPlayhouse,'function');
 
@@ -180,7 +180,7 @@ for(const width of [400,960]){
 }
 for(const entry of GAMES)if(entry.art)assert.ok(existsSync(new URL('dist/'+entry.art,import.meta.url)),entry.art);
 assert.equal(typeof (await import('./dist/moyu-view.js')).drawMoyu,'function');
-console.log('Passed: pig blanket launch, giraffe hat escape/catch,  weak/strong snack failures, staged serving reward, hippo lives/one shot/combo/progression/life recovery, color changes preserve bubblewrap state, pause/restart and all 38 entry artwork paths.');
+console.log('Passed: pig blanket launch, giraffe hat escape/catch,  weak/strong snack failures, staged serving reward, hippo lives/one shot/combo/progression/life recovery, color changes preserve bubblewrap state, pause/restart and all 39 entry artwork paths.');
 
 // Exercise the actual Web Audio synthesis path, including the new low impacts.
 const audioLog={osc:[],noise:[],gains:[]};
@@ -205,7 +205,7 @@ const {CritterGame,CRITTER_GAMES,leakSockets}=await import('./dist/critters-core
 const {StreetGame}=await import('./dist/street-core.js');
 const {ScratchGame}=await import('./dist/scratch.js');
 for(const width of [400,960]){
- for(const kind of ['koi','pigeon']){const g=new CritterGame(kind,width,()=>.5);g.start();g.press({x:width*.7,y:205});g.release();assert.equal(g.food.length,3);const initial=g.animals[0].x;step(g,.2);assert.ok(g.animals[0].x>initial);step(g,5);assert.ok(g.fed>0);assert.equal(g.score,g.fed*5);assert.ok(g.animals.some(a=>a.fat>0));const fed=g.fed;g.food=[];step(g,.5);assert.equal(g.fed,fed);}
+ for(const kind of ['koi','pigeon']){const g=new CritterGame(kind,width,()=>.5);g.start();g.press({x:width*.7,y:205});g.release();assert.equal(g.food.length,3);const initial=g.animals[0].x;step(g,.2);assert.ok(g.animals[0].x>initial);step(g,5);assert.ok(g.fed>0);assert.equal(g.score,g.fed*5);assert.ok(g.animals.some(a=>a.fat>0)||kind==='koi');if(kind==='koi')assert.ok(g.animals.every(a=>a.fat<.02));const fed=g.fed;g.food=[];step(g,.5);assert.equal(g.fed,fed);}
  const repair=new CritterGame('beaver',width,()=>.5);repair.start();repair.press(leakSockets(width)[0]);repair.release();assert.equal(repair.score,10);step(repair,.15);repair.press(leakSockets(width)[0]);repair.release();assert.equal(repair.score,10);repair.press();step(repair,6);assert.ok(repair.round>1);repair.release();repair.water=.999;repair.leaks.fill(true);step(repair,1.2);assert.equal(repair.status,'over');
  const ice=new CritterGame('penguin',width,()=>.5);ice.start();for(let i=0;i<8;i++){ice.coneX=width/2;ice.pointer={x:width/2,y:250};ice.drop={x:width/2,y:262-ice.scoops.length*18,vy:150,chilli:false,color:0};ice.update(.05);}assert.equal(ice.served,1);assert.equal(ice.state,'serve');step(ice,1.6);for(let i=0;i<3;i++){ice.drop={x:ice.coneX,y:262,vy:150,chilli:true};ice.update(.05);}step(ice,1.1);assert.equal(ice.status,'over');
  const fox=new CritterGame('fox',width);fox.start();fox.release();assert.equal(fox.stolen,0);fox.press();step(fox,1.2);fox.release();assert.equal(fox.stolen,1);fox.release();assert.equal(fox.stolen,1);step(fox,1.4);fox.press();step(fox,2);fox.release();assert.equal(fox.state,'snap');assert.equal(fox.stolen,1);
@@ -215,7 +215,7 @@ for(const width of [400,960]){
  for(const g of [...CRITTER_GAMES.map(k=>new CritterGame(k,width,()=>.5)),new StreetGame('brawl',width),new ScratchGame('scratch',width)]){g.start();g.press();step(g,.1);g.release();g.status='paused';const snap=JSON.stringify(g);step(g,3);assert.equal(JSON.stringify(g),snap);g.resize(width,width===400?960:400);g.start();assert.equal(g.score,0);assert.equal(g.status,'running');}
 }
 for(const entry of GAMES)if(entry.art)assert.ok(existsSync(new URL('dist/'+entry.art,import.meta.url)),entry.art);
-console.log('Passed: feeding competition and finite food, beaver repair/flood, eight-scoop serving/chilli failure, fox release accuracy, clockwise lid turns, WASD lanes/three-hit combo/boss damage/game over, scratch strokes/restart, pause/resize at 400 and 960. 38 games.');
+console.log('Passed: feeding competition and finite food, beaver repair/flood, eight-scoop serving/chilli failure, fox release accuracy, clockwise lid turns, WASD lanes/three-hit combo/boss damage/game over, scratch strokes/restart, pause/resize at 400 and 960. 39 games.');
 
 // Boss rewards, wave completion, and clear feedback must survive repeated rounds.
 for(const width of [400,960])for(const variant of [0,1,2]){
@@ -224,3 +224,25 @@ for(const width of [400,960])for(const variant of [0,1,2]){
  assert.equal(boss.out,true);assert.equal(fight.kos,1);assert.equal(fight.hearts,4);assert.ok(fight.score>=300);step(fight,1.3);assert.equal(fight.round,2);assert.equal(fight.waveSpawned,0);
 }
 console.log('Passed: all three boss variants can be defeated, award one health/score reward and advance to the next street.');
+
+const {MouseGame,mouseRoute,mouseLayout}=await import('./dist/mouse-core.js');
+for(const width of [400,960]){
+ const basic=new MouseGame('mousetrap',width);basic.start();const l=mouseLayout(width);basic.press({x:l.left+1.5*l.cell,y:l.top+2.5*l.cell});assert.equal(basic.traps.length,1);step(basic,3);assert.equal(basic.phase,'plan');assert.equal(basic.mouse.c,0);basic.launch();step(basic,2);assert.equal(basic.phase,'caught');assert.equal(basic.score,100);basic.next();assert.equal(basic.level,2);assert.equal(basic.phase,'plan');assert.equal(basic.score,100);
+ for(const level of [1,2,3,4,5]){const g=new MouseGame('mousetrap',width);g.chooseLevel(level);assert.equal(g.place(0,2),false);assert.equal(g.place(4,2),false);g.place(1,2);const route=mouseRoute(g);if(level===1)assert.deepEqual(route[0],{c:1,r:2,jump:false});else assert.ok(route[0].c!==1||route[0].r!==2);g.newPlan();g.launch();step(g,15);assert.equal(g.phase,'escaped');assert.equal(g.score,0);}
+ const jumper=new MouseGame('mousetrap',width);jumper.chooseLevel(4);jumper.place(4,1);jumper.place(4,3);assert.ok(mouseRoute(jumper).some(p=>p.jump));jumper.launch();step(jumper,15);assert.equal(jumper.phase,'escaped');
+ for(const level of [4,5]){const g=new MouseGame('mousetrap',width);g.chooseLevel(level);for(const row of [1,3])for(let col=4;col<4+(level===4?2:3);col++)g.place(col,row);assert.ok(g.inventory('glue')>=1);g.launch();step(g,20);assert.equal(g.phase,'caught');assert.equal(g.score,level*100);const score=g.score;g.place(1,1);g.launch();step(g,2);assert.equal(g.score,score);}
+ const box=new MouseGame('mousetrap',width);box.chooseLevel(5);box.tool='block';box.place(4,1);box.place(4,3);box.launch();step(box,20);assert.equal(box.phase,'escaped');assert.ok(box.traps.length<2);
+ const king=new MouseGame('mousetrap',width);king.chooseLevel(5);king.tool='bait';king.place(1,0);king.launch();assert.deepEqual(king.route.at(-1),{c:9,r:2,jump:false});
+ const pause=new MouseGame('mousetrap',width);pause.start();pause.launch();step(pause,.4);pause.status='paused';const snap=JSON.stringify(pause);step(pause,4);assert.equal(JSON.stringify(pause),snap);pause.resize(width,width===400?960:400);pause.start();assert.equal(pause.phase,'plan');assert.equal(pause.traps.length,0);
+ const pond=new CritterGame('koi',width,()=>.5);pond.start();pond.koiFood='melon';pond.press({x:width/2,y:200});pond.release();assert.equal(pond.food.length,1);assert.equal(pond.food[0].type,'melon');step(pond,3);assert.equal(pond.fed,1);assert.ok(pond.animals.every(a=>a.fat===0));assert.ok(pond.animals.some(a=>a.digested>0));
+ for(const a of pond.animals){a.nutrition=200;a.fruitBoost=200;}step(pond,20);const growth=pond.animals.reduce((n,a)=>n+a.fat,0);assert.ok(growth>0&&growth<10);assert.equal(pond.spills,0);step(pond,40);assert.equal(pond.spills,1);assert.ok(pond.overflow>0);assert.ok(pond.waterLevel>=1);const bonus=pond.score;step(pond,5);assert.equal(pond.score,bonus);pond.start();assert.equal(pond.spills,0);assert.equal(pond.waterLevel,.12);
+}
+for(const entry of GAMES)if(entry.art)assert.ok(existsSync(new URL('dist/'+entry.art,import.meta.url)),entry.art);
+assert.equal(GAMES.some(g=>g.id==='fox'),false);assert.equal(GAMES.some(g=>g.id==='mousetrap'),true);
+console.log('Passed: five mouse strategies, finite trap inventory, placement restrictions, planning-before-release, jump counters, bait-aware king, crate escape, capture rewards, restart/pause; slow koi digestion, fruit feeding, growth-driven overflow and one-time reward.');
+
+const {GuessGame}=await import('./dist/guess-core.js');
+for(const width of [400,960])for(const answer of [0,1])for(const choice of [0,1]){
+ const g=new GuessGame('guesswho',width,()=>answer?.8:.2);g.start();assert.equal(g.answer,answer);g.choose(choice);g.choose(1-choice);step(g,1);assert.equal(g.guesses,1);assert.equal(g.correct,Number(answer===choice));assert.equal(g.score,answer===choice?20:0);const score=g.score;step(g,2);assert.equal(g.score,score);g.press();assert.equal(g.phase,'guess');g.setMode('woman');assert.equal(g.mode,'woman');assert.equal(g.guesses,0);g.keyDown('Digit2');assert.equal(g.choice,1);g.status='paused';const state=JSON.stringify(g);step(g,3);assert.equal(JSON.stringify(g),state);
+}
+console.log('Passed: preselected guessing outcomes, both sides, both modes, no duplicate reveal rewards, next round and pause. 39 games.');
