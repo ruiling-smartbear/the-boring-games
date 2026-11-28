@@ -232,7 +232,7 @@ export class OfficeGame{
         a.x-=nx*overlap*m2/total;a.y-=ny*overlap*m2/total;b.x+=nx*overlap*m1/total;b.y+=ny*overlap*m1/total;
         const speed=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(speed<0){const impulse=-speed*1.15;a.vx-=impulse*nx*m2/total;a.vy-=impulse*ny*m2/total;b.vx+=impulse*nx*m1/total;b.vy+=impulse*ny*m1/total;}
       }
-      this.mergeBalls=this.mergeBalls.filter(b=>!b.dead).concat(additions);
+      this.mergeBalls=this.mergeBalls.filter(b=>!b.dead).concat(additions);for(const b of this.mergeBalls){const wall=this.mergeWalls(b.y);b.x=clamp(b.x,wall.left+b.r,wall.right-b.r);b.y=Math.min(b.y,bounds.bottom-b.r);}
     }
     const danger=this.mergeBalls.some(b=>b.age>1.1&&b.y-b.r<bounds.top+4);this.mergeDanger=danger?this.mergeDanger+dt:Math.max(0,this.mergeDanger-dt*2);if(this.mergeDanger>2)this.end();
   }
