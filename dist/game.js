@@ -43,7 +43,9 @@ const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fa
 const persist=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
 const savedBest=read('little-break-best',{}),best=savedBest&&typeof savedBest==='object'?savedBest:{};
 activeSeconds=Number(read('little-break-seconds',0))||0;
-let soundOn=read('boring-sound',true)!==false;
+const quietPolicy=3;
+let soundOn=read('boring-audio-policy',0)===quietPolicy&&read('boring-sound',false)===true;
+if(read('boring-audio-policy',0)!==quietPolicy){persist('boring-sound',false);persist('boring-audio-policy',quietPolicy);}
 let dogSelection=read('boring-dog-breed','shiba');if(!DOG_BREEDS.some(b=>b.id===dogSelection))dogSelection='shiba';
 let pianoMode='free';let streetXP=Math.max(0,Number(read('boring-street-xp',0))||0);
 let wrapColor=read('boring-wrap-color','blue');if(!WRAP_COLORS.some(c=>c.id===wrapColor))wrapColor='blue';
