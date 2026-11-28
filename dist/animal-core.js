@@ -35,7 +35,7 @@ export class AnimalGame{
       this.stack=[{x:this.width/2,y:301,w:100,h:36,face:1}];this.height=1;this.score=1;this.perfects=0;this.camera=0;this.wobble=0;this.towerState='moving';this.fallClock=0;this.newCapy();
     }
     if(this.kind==='alpaca'){this.bubbles=[];this.clouds=[];this.popped=0;this.hair=0;this.cloudClock=0;for(let i=0;i<6;i++)this.newCloud();}
-    if(this.kind==='seal'){this.caught=0;this.stolen=0;this.bestReaction=null;this.sealState='wait';this.sealTimer=.8+this.random()*1.3;this.bait='fish';this.reaction=0;}
+    if(this.kind==='seal'){this.caught=0;this.stolen=0;this.avoided=0;this.bestReaction=null;this.sealState='wait';this.sealTimer=.8+this.random()*1.3;this.bait='fish';this.reaction=0;}
     if(this.kind==='hamster'){this.cheeks=[0,0];this.stored=0;this.flights=0;this.hamsterState='stuff';this.hamsterTimer=0;this.feedClock=0;this.lean=1;}
   }
   start(){this.reset();this.status='running';}
@@ -101,10 +101,11 @@ export class AnimalGame{
   }
   newCloud(){this.clouds.push({x:this.width*(.53+this.random()*.36),y:95+this.random()*168,r:21+this.random()*10,phase:this.random()*6,label:['烦','累','困','急','班味'][Math.floor(this.random()*5)],dead:false});}
   grabFish(){
-    if(this.cooldown>0)return;this.cooldown=.17;
+    if(this.status!=='running'||this.cooldown>0)return;this.cooldown=.17;
     if(this.sealState==='fish'){
       this.sealState='result';this.sealTimer=.85;
-      if(this.bait==='sock'){this.say('抢到一只袜子。海豹笑出声。');this.events.push('quack');this.shake=2;}
+      if(this.bait==='rotten'){this.sealState='sick';this.status='over';this.held=false;this.say('烂鱼下肚，饭局结束。');this.events.push('hurt');}
+      else if(this.bait==='sock'){this.say('抢到一只袜子。海豹笑出声。');this.events.push('quack');this.shake=2;}
       else{this.caught++;this.score+=20;const reaction=Math.round(this.reaction*1000);this.bestReaction=Math.min(this.bestReaction??Infinity,reaction);this.say(`${reaction} 毫秒！海豹：我鱼呢？`);this.events.push('chime');this.burst(this.width*.5,215,'#f4c764');}
     }else if(this.sealState==='wait'){this.sealTimer=Math.max(.35,this.sealTimer);this.say('还没上菜！你先把手缩回去。');this.events.push('key');}
   }
@@ -146,8 +147,8 @@ export class AnimalGame{
       this.sealTimer-=dt;
       if(this.sealState==='fish')this.reaction+=dt;
       if(this.sealTimer<=0){
-        if(this.sealState==='wait'){this.sealState='fish';this.bait=this.random()<.16?'sock':'fish';this.reaction=0;this.sealTimer=Math.max(.32,.85-this.caught*.014);this.events.push('drop');}
-        else if(this.sealState==='fish'){this.stolen++;this.sealState='stolen';this.sealTimer=.8;this.say(this.bait==='sock'?'海豹把袜子叼走了。它也没看清。':'慢半拍，鱼已经进海豹肚子了。');this.events.push('nibble');}
+        if(this.sealState==='wait'){this.sealState='fish';const roll=this.random();this.bait=roll<.25?'rotten':roll<.37?'sock':'fish';this.reaction=0;this.sealTimer=Math.max(.32,.85-this.caught*.014);this.events.push('drop');}
+        else if(this.sealState==='fish'){this.stolen++;this.sealState='stolen';this.sealTimer=.8;if(this.bait==='rotten')this.avoided++;this.say(this.bait==='rotten'?'没抢就对了！海豹：yue……':this.bait==='sock'?'海豹把袜子叼走了。它也没看清。':'慢半拍，鱼已经进海豹肚子了。');this.events.push(this.bait==='rotten'?'quack':'nibble');}
         else{this.sealState='wait';this.sealTimer=.65+this.random()*1.7;this.round++;}
       }
     }

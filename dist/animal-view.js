@@ -5,7 +5,12 @@ function box(c,x,y,w,h,color,r=9){c.fillStyle=color;c.beginPath();c.roundRect(x,
 function line(c,points,color=ink,width=3){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}
 function text(c,t,x,y,size=16,color=ink){c.fillStyle=color;c.font=`700 ${size}px "Trebuchet MS","PingFang SC",sans-serif`;c.textAlign='center';c.fillText(t,x,y);}
 function dotEyes(c,x,y,spread=25){for(const side of [-1,1])oval(c,x+side*spread/2,y,3.2,4.2,ink);}
-function fish(c,x,y,scale=1){c.save();c.translate(x,y);c.scale(scale,scale);c.fillStyle='#80b5c7';c.beginPath();c.moveTo(-18,0);c.lineTo(-34,-14);c.lineTo(-34,14);c.closePath();c.fill();oval(c,0,0,26,13,'#a4d1dc');oval(c,12,-3,3,3,ink);line(c,[[-4,-8],[-10,8]],'#75a6b5',2);c.restore();}
+function fish(c,x,y,scale=1,rotten=false){
+  c.save();c.translate(x,y);c.scale(scale,scale);c.fillStyle=rotten?'#64884d':'#80b5c7';c.beginPath();c.moveTo(-18,0);c.lineTo(-34,-14);c.lineTo(-34,14);c.closePath();c.fill();oval(c,0,0,26,13,rotten?'#a3b96a':'#a4d1dc');
+  if(rotten){line(c,[[8,-7],[16,1]],ink,2);line(c,[[8,1],[16,-7]],ink,2);oval(c,-12,3,4,3,'#718449');oval(c,-2,-5,3,2,'#718449');for(const offset of [-17,0,17])line(c,[[offset,-21],[offset-4,-28],[offset+2,-35]],'#6c8748',2);}
+  else oval(c,12,-3,3,3,ink);
+  line(c,[[-4,-8],[-10,8]],rotten?'#718449':'#75a6b5',2);c.restore();
+}
 function capy(c,b,index,time){
   c.save();c.translate(b.x,b.y);if(b.tilt)c.rotate(b.tilt);const face=b.face??1;
   oval(c,0,-3,b.w*.47,4,'#59432b20');box(c,-b.w/2,-34,b.w,30,index%3===0?'#ac8054':'#ba9165',11);
@@ -60,17 +65,18 @@ function drawAlpaca(c,g,w){
   text(c,g.hair>0?'新发型，免费。':g.held?'差不多就松口！':'一口泡泡，把班味吹走。',w/2,341,15);
 }
 function drawSeal(c,g,w){
-  c.fillStyle='#c3e2e8';c.fillRect(0,0,w,360);box(c,0,267,w,93,'#85bac6',0);const sx=w*.73,excited=g.sealState==='stolen',reach=excited?45:0;
-  oval(c,sx,250,Math.min(85,w*.2),39,'#a5b1b5');oval(c,sx-12-reach,186,Math.min(62,w*.15),59,'#b7c2c2');
+  c.fillStyle='#c3e2e8';c.fillRect(0,0,w,360);box(c,0,267,w,93,'#85bac6',0);const sx=w*.73,excited=g.sealState==='stolen',sealSick=excited&&g.bait==='rotten',reach=excited?45:0;
+  oval(c,sx,250,Math.min(85,w*.2),39,'#a5b1b5');oval(c,sx-12-reach,186,Math.min(62,w*.15),59,sealSick?'#b5c693':'#b7c2c2');
   for(const side of [-1,1])oval(c,sx+side*58,270,28,12,'#93a4aa');
   const blink=g.sealState==='wait'&&Math.sin(g.t*1.3)>.6;
   if(blink){line(c,[[sx-38-reach,179],[sx-26-reach,179]],ink,3);line(c,[[sx-9-reach,179],[sx+3-reach,179]],ink,3);}else dotEyes(c,sx-17-reach,179,32);
   oval(c,sx-18-reach,197,7,5,'#59666d');for(const side of [-1,1])for(let i=0;i<3;i++)line(c,[[sx-18-reach+side*12,201],[sx-18-reach+side*42,193+i*8]],'#657579',1.3);
-  if(excited){if(g.bait==='sock')text(c,'🧦',sx-18-reach,228,36);else fish(c,sx-18-reach,220,.8);}
+  if(excited){if(g.bait==='sock')text(c,'🧦',sx-18-reach,228,36);else fish(c,sx-18-reach,220,.8,g.bait==='rotten');}
   oval(c,w*.43,258,64,15,'#e4edf0');oval(c,w*.43,256,48,8,'#c4d5d9');
-  if(g.sealState==='fish'){if(g.bait==='sock')text(c,'🧦',w*.43,246,40);else fish(c,w*.43,242,1.1);}
+  if(g.sealState==='fish'){if(g.bait==='sock')text(c,'🧦',w*.43,246,40);else fish(c,w*.43,242,1.1,g.bait==='rotten');}
   if(g.sealState==='result'&&g.bait==='fish'){text(c,'✋',w*.43,219,41);fish(c,w*.43,184,.9);}
-  text(c,g.sealState==='fish'?'现在！抢！':g.sealState==='wait'?'别急，鱼还没上桌。':g.sealState==='stolen'?'海豹：啊呜。':'海豹：你礼貌吗？',w/2,325,17);
+  if(g.sealState==='sick'){text(c,'✋',w*.43,219,41);fish(c,w*.43,184,.9,true);}
+  text(c,g.sealState==='sick'?'这口不该抢的。':g.sealState==='fish'?'先看鱼，再下手！':g.sealState==='wait'?'别急，鱼还没上桌。':g.sealState==='stolen'?(sealSick?'海豹：yue……':'海豹：啊呜。'):'海豹：你礼貌吗？',w/2,325,17);
 }
 function drawHamster(c,g,w){
   c.fillStyle='#eadcd1';c.fillRect(0,0,w,360);const launch=g.hamsterState==='launch',bank=g.hamsterState==='bank',progress=launch?1-g.hamsterTimer/1.35:0,x=w/2+Math.sin(progress*Math.PI)*Math.min(120,w*.22)*g.lean,y=218-Math.sin(progress*Math.PI)*101;

@@ -129,7 +129,7 @@ function level(){
   if(kind==='capybara')return `叠到 ${game.height} 只 · 情绪依旧稳定`;
   if(kind==='pouch')return `蒙对 ${game.correct} / ${game.guesses} 次 · 全靠运气`;
   if(kind==='alpaca')return `吹散 ${game.popped} 团班味`;
-  if(kind==='seal')return `你抢到 ${game.caught} 盘 · 海豹抢到 ${game.stolen} 盘`;
+  if(kind==='seal')return `你 ${game.caught} 盘 · 海豹 ${game.stolen} 盘 · 躲烂鱼 ${game.avoided} 次`;
   if(kind==='hamster')return `存下 ${game.stored} 粒瓜子 · 起飞 ${game.flights} 次`;
 
   if(kind==='hippo')return `吃瓜 ${game.melonsFed} 块 · 套嘴 ${game.pumpkinsCaught} 次`;

@@ -131,3 +131,16 @@ for(const width of [400,960]){
 }
 const balanced=[{x:0,w:100},{x:20,w:100},{x:60,w:100}];assert.equal(stableTower(balanced),true);assert.equal(stableTower([...balanced,{x:80,w:100}]),false);
 console.log('Passed: independent random pouch outcomes for every guess, 16-cap tower/camera, cumulative center of mass, collapse/restart, bubble hits/overblow, seal timing/decoys, hamster storage/flight, animal pause/resize and 27-game regression.');
+
+// Rotten fish must end the run immediately; leaving it to the seal is safe.
+for(const width of [400,960]){
+  for(const [roll,bait]of [[.1,'rotten'],[.3,'sock'],[.9,'fish']]){
+    const plate=new AnimalGame('seal',width,()=>roll);plate.start();step(plate,plate.sealTimer+.02);assert.equal(plate.sealState,'fish');assert.equal(plate.bait,bait);
+  }
+  const rotten=new AnimalGame('seal',width,()=>.1);rotten.start();step(rotten,1.05);assert.equal(rotten.bait,'rotten');rotten.caught=2;rotten.score=40;rotten.bestReaction=140;rotten.press();
+  assert.equal(rotten.status,'over');assert.equal(rotten.sealState,'sick');assert.equal(rotten.caught,2);assert.equal(rotten.score,40);assert.equal(rotten.bestReaction,140);assert.ok(rotten.events.includes('hurt'));
+  const stopped=JSON.stringify(rotten);step(rotten,5);rotten.press();rotten.grabFish();assert.equal(JSON.stringify(rotten),stopped);
+  rotten.start();assert.equal(rotten.status,'running');assert.equal(rotten.score,0);assert.equal(rotten.avoided,0);assert.equal(rotten.sealState,'wait');assert.equal(rotten.bestReaction,null);
+  const avoid=new AnimalGame('seal',width,()=>.1);avoid.start();step(avoid,1.9);assert.equal(avoid.status,'running');assert.equal(avoid.sealState,'stolen');assert.equal(avoid.avoided,1);assert.equal(avoid.caught,0);assert.equal(avoid.score,0);step(avoid,1.8);assert.equal(avoid.status,'running');assert.ok(avoid.round>1);
+}
+console.log('Passed: random fresh/rotten/sock plates, instant rotten-fish game over, preserved record, no post-game input/scoring, safe avoidance and clean restart at both widths.');
