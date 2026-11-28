@@ -7,7 +7,7 @@ export const hippoMouth=g=>{const speed=1+Math.min(1,((g.hippoRound??1)-1)*.14);
 export class TactileGame{
   constructor(kind,width=960,random=Math.random){this.kind=kind;this.width=width;this.random=random;this.reset();}
   reset(){
-    Object.assign(this,{status:'ready',t:0,score:0,held:false,shake:0,charge:0,events:[],particles:[],waves:[],popups:[],toast:'',toastTimer:0,hearts:5,inv:0,pointer:null,lastPointer:null,cooldown:0,round:1,pulses:[],stretch:0,folds:1,hits:0,mochiPower:0,impact:0,selected:0,grainTotal:0,washed:0,rugRound:1,trick:0,magicTimer:0,magicState:'idle',pianoIndex:0,notes:[],musicCues:[],lastNote:0,player:{x:this.width*.3,y:270,face:1,attack:0},directions:new Set(),brawlers:[],spawn:1,combo:0});
+    Object.assign(this,{status:'ready',t:0,score:0,held:false,shake:0,charge:0,events:[],particles:[],waves:[],popups:[],toast:'',toastTimer:0,hearts:5,inv:0,pointer:null,lastPointer:null,cooldown:0,round:1,pulses:[],stretch:0,folds:1,hits:0,mochiPower:0,mochiServe:0,impact:0,selected:0,grainTotal:0,washed:0,rugRound:1,trick:0,magicTimer:0,magicState:'idle',pianoIndex:0,notes:[],musicCues:[],lastNote:0,player:{x:this.width*.3,y:270,face:1,attack:0},directions:new Set(),brawlers:[],spawn:1,combo:0});
     this.nodes=Array.from({length:40},(_,i)=>{const a=i*Math.PI*2/40;return {x:this.width/2+Math.cos(a)*Math.min(160,this.width*.32),y:185+Math.sin(a)*91,vx:0,vy:0};});
     this.grains=Array.from({length:150},(_,i)=>({x:35+this.random()*(this.width-70),y:110+this.random()*195,vx:0,vy:0,seen:false,angle:i*2.4}));
     this.crocTeeth=crocTeeth(this.width);this.crocBad=Math.floor(this.random()*12);this.crocPressed=new Set();this.crocClosed=false;this.crocWait=0;this.hippoFood??='melon';this.pumpkinRing=0;this.melons=[];this.fed=0;this.melonsFed=0;this.pumpkinsCaught=0;this.splashes=0;this.chew=0;this.hippoRound=1;this.hippoFedThisRound=0;this.hippoCombo=0;this.hippoClear=0;if(this.kind==='hippo')this.hearts=3;
@@ -41,7 +41,7 @@ export class TactileGame{
   release(){
     if(this.status==='running'&&this.held){
       if(this.kind==='noodles'&&this.stretch>.18){this.folds*=2;this.score+=this.folds*3;this.stretch=0;this.impact=.6;this.events.push('pluck');if(this.folds>=64){this.say('六十四根，下锅！');this.folds=1;this.round++;this.score+=100;this.burst(this.width/2,190,'#E5A623',24);}}
-      if(this.kind==='mochi'){this.hits++;this.score+=Math.round(this.mochiPower*20)+5;this.impact=.5;this.events.push('thud');this.burst(this.width/2,230,'#F3E2B9',8);if(this.hits%10===0){this.round++;this.score+=60;this.say('一份软乎乎年糕，出锅。');}this.mochiPower=0;}
+      if(this.kind==='mochi'){this.hits++;this.score+=Math.round(this.mochiPower*20)+5;this.impact=.5;this.events.push('thud');this.burst(this.width/2,230,'#F3E2B9',8);if(this.hits%10===0){this.round++;this.score+=60;this.mochiServe=1.8;this.events.push('chime');this.say('一份软乎乎年糕，出锅。');}this.mochiPower=0;}
       if(this.kind==='hippo'){
         const t=.58+this.charge*.3,from={x:this.width*.17,y:290},target=this.pointer??hippoMouth(this),gravity=560;
         this.melons.push({x:from.x,y:from.y,vx:(target.x-from.x)/t,vy:(target.y-from.y-.5*gravity*t*t)/t,angle:0,life:3,type:this.hippoFood});this.events.push('pluck');this.charge=0;
@@ -83,7 +83,7 @@ export class TactileGame{
     }
   }
   update(dt){
-    if(this.status!=='running')return;dt=clamp(dt,0,.05);this.t+=dt;this.cooldown=Math.max(0,this.cooldown-dt);this.impact=Math.max(0,this.impact-dt);this.inv=Math.max(0,this.inv-dt);this.shake=Math.max(0,this.shake-dt*20);this.toastTimer-=dt;
+    if(this.status!=='running')return;dt=clamp(dt,0,.05);this.t+=dt;this.cooldown=Math.max(0,this.cooldown-dt);this.mochiServe=Math.max(0,this.mochiServe-dt);this.impact=Math.max(0,this.impact-dt);this.inv=Math.max(0,this.inv-dt);this.shake=Math.max(0,this.shake-dt*20);this.toastTimer-=dt;
     for(const p of this.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=320*dt;p.life-=dt;}this.particles=this.particles.filter(p=>p.life>0);
     for(const n of this.notes)n.life-=dt;this.notes=this.notes.filter(n=>n.life>0);
     this.crocWait=Math.max(0,this.crocWait-dt);this.chew=Math.max(0,this.chew-dt);this.pumpkinRing=Math.max(0,this.pumpkinRing-dt);this.hippoClear=Math.max(0,this.hippoClear-dt);

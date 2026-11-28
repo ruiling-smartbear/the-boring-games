@@ -1,3 +1,8 @@
+import {StreetGame} from './street-core.js';
+import {CritterGame,CRITTER_GAMES} from './critters-core.js';
+import {drawCritters} from './critters-view.js';
+import {ScratchGame,drawScratch} from './scratch.js';
+import {drawExtra,EXTRA_GAMES} from './moyu-extra-view.js';
 import {SillyGame,SILLY_GAMES} from './silly-core.js';
 import {drawMoyu,MOYU_GAMES,WRAP_COLORS} from './moyu-view.js';
 import {PlayhouseGame,PLAYHOUSE_GAMES,BEAR_NAMES} from './playhouse-core.js';
@@ -39,10 +44,11 @@ function resize(){
   const r=canvas.getBoundingClientRect(),old=world;if(!r.width||!r.height)return;
   world=Math.max(400,r.width/r.height*360);const dpr=Math.min(window.devicePixelRatio||1,2);
   canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);game.width=world;
+  if(old!==world&&(CRITTER_GAMES.includes(kind)||['brawl','scratch'].includes(kind)))game.resize(old,world);
   if(old!==world&&SILLY_GAMES.includes(kind))game.resize(old,world);
   if(old!==world&&PLAYHOUSE_GAMES.includes(kind))game.resize(old,world);
   if(old!==world&&ANIMAL_GAMES.includes(kind))game.resize(old,world);
-  if(old!==world&&TACTILE_GAMES.includes(kind)){const ratio=world/old;for(const n of game.nodes)n.x*=ratio;for(const g of game.grains)g.x*=ratio;game.player.x*=ratio;for(const e of game.brawlers)e.x*=ratio;game.pointer=null;game.crocTeeth=crocTeeth(world);for(const m of game.melons)m.x*=ratio;}
+  if(old!==world&&TACTILE_GAMES.includes(kind)&&kind!=='brawl'){const ratio=world/old;for(const n of game.nodes)n.x*=ratio;for(const g of game.grains)g.x*=ratio;game.player.x*=ratio;for(const e of game.brawlers)e.x*=ratio;game.pointer=null;game.crocTeeth=crocTeeth(world);for(const m of game.melons)m.x*=ratio;}
   if(old!==world){if(game.status==='running')pause();if(game.kind==='wrap'){game.cells=wrapLayout(world);game.popQueue=[];}if(game.kind==='keys')game.keys=keyboardLayout(world);for(const b of game.balloons??[])b.x=Math.min(b.x,world-45);for(const f of game.fruits??[])f.x=clamp(f.x,35,world-35);if(game.kind==='merge'){const bounds=game.mergeBounds();game.mergeX=world/2;for(const b of game.mergeBalls)b.x=clamp(b.x,bounds.left+b.r,bounds.right-b.r);}}
   if(game.boss)game.boss.x=Math.min(game.boss.x,world-65);
 }
@@ -51,15 +57,17 @@ function refreshTime(){const total=Math.floor(activeSeconds);$('#time').textCont
 function saveProgress(){best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);}
 function showOverlay(title,copy,label){$('#overlay-title').textContent=title;$('#overlay-copy').textContent=copy;$('#start').textContent=label;$('#overlay').hidden=false;$('#pause').hidden=true;}
 function select(next){
-  kind=getGame(next)?next:'slack';const d=getGame(kind);game=SILLY_GAMES.includes(kind)?new SillyGame(kind,world):PLAYHOUSE_GAMES.includes(kind)?new PlayhouseGame(kind,world):ANIMAL_GAMES.includes(kind)?new AnimalGame(kind,world):OFFICE_GAMES.includes(kind)?new OfficeGame(kind,world):TACTILE_GAMES.includes(kind)?new TactileGame(kind,world):new Game(kind,world);game.wrapMode=wrapMode;game.wrapColor=wrapColor;game.fruitMode=fruitMode;savedOver=false;
+  kind=getGame(next)?next:'slack';const d=getGame(kind);game=kind==='brawl'?new StreetGame(kind,world):kind==='scratch'?new ScratchGame(kind,world):CRITTER_GAMES.includes(kind)?new CritterGame(kind,world):SILLY_GAMES.includes(kind)?new SillyGame(kind,world):PLAYHOUSE_GAMES.includes(kind)?new PlayhouseGame(kind,world):ANIMAL_GAMES.includes(kind)?new AnimalGame(kind,world):OFFICE_GAMES.includes(kind)?new OfficeGame(kind,world):TACTILE_GAMES.includes(kind)?new TactileGame(kind,world):new Game(kind,world);game.wrapMode=wrapMode;game.wrapColor=wrapColor;game.fruitMode=fruitMode;savedOver=false;
   $('#game-title').textContent=d.name;$('#game-desc').textContent=d.description;$('#game-kicker').textContent=d.tag;$('#controls').textContent=d.controls;$('#hint').textContent=d.hint;
   $('#screen').className='screen '+kind;$('#dino-options').hidden=kind!=='dino';$('#pause-key').textContent=['keys','piano'].includes(kind)?'Esc':'P';$('#lives').hidden=!d.lives;$('#announcement').textContent='';canvas.setAttribute('aria-label',d.name+'，'+d.controls);
-  const artKeys={hippo:['moyu-hippo-pond'],croc:['moyu-hippo-pond'],piano:['moyu-music-room'],pouch:['moyu-pocket-room'],wrap:['moyu-pocket-room'],pigblanket:['moyu-pocket-room'],giraffehat:['moyu-pocket-room'],pigeon:['moyu-pocket-room'],bearwash:['moyu-bear-bathroom'],sandapao:['moyu-snack-stall'],slack:['office-worker','bragging-boss','office-break'],brag:['bragging-boss','boss-stage','cow-balloon'],monkey:['monkey','monkey-jungle'],duck:['squeeze-duck'],fruit:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],merge:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],pins:['bragging-boss','boss-stage'],shark:['shark','boss-puffer','boss-octopus','boss-crab','sea-reef','sea-ruins','sea-abyss','rock']};
+  const artKeys={beaver:['moyu-hippo-pond'],penguin:['moyu-hippo-pond'],fox:['moyu-pocket-room'],octopus:['moyu-hippo-pond'],koi:['moyu-hippo-pond'],brawl:['moyu-pocket-room'],slime:['moyu-bear-bathroom'],mochi:['moyu-snack-stall'],alpaca:['moyu-pocket-room'],hippo:['moyu-hippo-pond'],croc:['moyu-hippo-pond'],piano:['moyu-music-room'],pouch:['moyu-pocket-room'],wrap:['moyu-pocket-room'],pigblanket:['moyu-pocket-room'],giraffehat:['moyu-pocket-room'],pigeon:['moyu-pocket-room'],bearwash:['moyu-bear-bathroom'],sandapao:['moyu-snack-stall'],slack:['office-worker','bragging-boss','office-break'],brag:['bragging-boss','boss-stage','cow-balloon'],monkey:['monkey','monkey-jungle'],duck:['squeeze-duck'],fruit:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],merge:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],pins:['bragging-boss','boss-stage'],shark:['shark','boss-puffer','boss-octopus','boss-crab','sea-reef','sea-ruins','sea-abyss','rock']};
   preloadArt(artKeys[kind]??[]);
   for(const tab of document.querySelectorAll('.game-tab')){const on=tab.dataset.game===kind;tab.classList.toggle('selected',on);tab.setAttribute('aria-pressed',String(on));}
   showOverlay(d.intro,d.controls,'开玩！');updateModes();scores();resize();
 }
 function updateModes(){
+  $('#scratch-tools').hidden=kind!=='scratch';$('#scratch-result').hidden=true;
+  if(kind==='scratch'){for(const b of document.querySelectorAll('[data-scratch-size]'))b.setAttribute('aria-pressed',String(Number(b.dataset.scratchSize)===game.brush));for(const b of document.querySelectorAll('[data-scratch-pattern]'))b.setAttribute('aria-pressed',String(b.dataset.scratchPattern===game.pattern));}
   $('#wrap-colors').hidden=kind!=='wrap';
   for(const b of document.querySelectorAll('[data-wrap-color]'))b.setAttribute('aria-pressed',String(b.dataset.wrapColor===wrapColor));
   $('#bear-care').hidden=kind!=='bearwash';
@@ -90,6 +98,10 @@ for(const button of document.querySelectorAll('[data-piano-mode]'))button.addEve
 for(const b of document.querySelectorAll('[data-hippo-food]'))b.addEventListener('click',()=>{game.hippoFood=b.dataset.hippoFood;for(const a of document.querySelectorAll('[data-hippo-food]'))a.setAttribute('aria-pressed',String(a===b));canvas.focus({preventScroll:true});});
 $('#new-bear').addEventListener('click',()=>{if(kind==='bearwash'&&game.bearStage===2){game.newBear();game.say('又来一只黑乎乎的，开搓。');canvas.focus({preventScroll:true});}});
 for(const b of document.querySelectorAll('[data-wrap-color]'))b.addEventListener('click',()=>{wrapColor=b.dataset.wrapColor;persist('boring-wrap-color',wrapColor);game.wrapColor=wrapColor;updateModes();canvas.focus({preventScroll:true});});
+for(const b of document.querySelectorAll('[data-scratch-size]'))b.addEventListener('click',()=>{game.brush=Number(b.dataset.scratchSize);for(const a of document.querySelectorAll('[data-scratch-size]'))a.setAttribute('aria-pressed',String(a===b));canvas.focus({preventScroll:true});});
+for(const b of document.querySelectorAll('[data-scratch-pattern]'))b.addEventListener('click',()=>{game.pattern=b.dataset.scratchPattern;game.version++;for(const a of document.querySelectorAll('[data-scratch-pattern]'))a.setAttribute('aria-pressed',String(a===b));canvas.focus({preventScroll:true});});
+$('#scratch-new').addEventListener('click',()=>{if(kind==='scratch'){saveProgress();game.start();$('#scratch-result').hidden=true;$('#overlay').hidden=true;$('#pause').hidden=false;canvas.focus({preventScroll:true});}});
+$('#scratch-save').addEventListener('click',()=>{if(kind!=='scratch')return;draw();const a=document.createElement('a');a.download='the-boring-games-scratch.png';a.href=canvas.toDataURL('image/png');$('#scratch-preview').src=a.href;$('#scratch-download').href=a.href;$('#scratch-result').hidden=false;a.click();});
 function scores(){
   const d=getGame(kind);if(d.lives){const lives=$('#lives');lives.textContent=d.lives.repeat(Math.max(0,game.hearts));lives.setAttribute('aria-label',`剩余 ${game.hearts} 次机会`);}
   $('#score').textContent=String(Math.floor(game.score)).padStart(5,'0');$('#best').textContent=String(Math.max(Number(best[kind])||0,Math.floor(game.score))).padStart(5,'0');
@@ -131,7 +143,7 @@ function drawBird(){rect(0,0,world,360,'#f3f5f2');for(let i=0;i<5;i++)cloud(((i*
 function draw(){
   ctx.setTransform(canvas.width/world,0,0,canvas.height/360,0,0);ctx.save();
   if(game.shake>0)ctx.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
-  if(MOYU_GAMES.includes(kind))drawMoyu(ctx,game,world);else if(PLAYHOUSE_GAMES.includes(kind))drawPlayhouse(ctx,game,world);else if(ANIMAL_GAMES.includes(kind))drawAnimal(ctx,game,world);else if(TACTILE_GAMES.includes(kind))drawTactile(ctx,game,world);else if(OFFICE_GAMES.includes(kind))drawOffice(ctx,game,world);else if(kind==='bird')drawBird();else if(kind==='dino')drawDino();else drawShark(ctx,game,world);
+  if(kind==='scratch')drawScratch(ctx,game,world);else if(CRITTER_GAMES.includes(kind))drawCritters(ctx,game,world);else if(EXTRA_GAMES.includes(kind))drawExtra(ctx,game,world);else if(MOYU_GAMES.includes(kind))drawMoyu(ctx,game,world);else if(PLAYHOUSE_GAMES.includes(kind))drawPlayhouse(ctx,game,world);else if(ANIMAL_GAMES.includes(kind))drawAnimal(ctx,game,world);else if(TACTILE_GAMES.includes(kind))drawTactile(ctx,game,world);else if(OFFICE_GAMES.includes(kind))drawOffice(ctx,game,world);else if(kind==='bird')drawBird();else if(kind==='dino')drawDino();else drawShark(ctx,game,world);
   for(const w of game.waves){ctx.strokeStyle=kind==='shark'?`rgba(222,254,255,${Math.max(0,w.life*2)})`:`rgba(255,245,198,${Math.max(0,w.life*2.5)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,Math.PI*2);ctx.stroke();}
   for(const p of game.particles){ctx.globalAlpha=clamp(p.life*1.8,0,1);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(game.t+p.x*.01);if(kind==='fruit')ellipse(0,0,p.size*.5,p.size*.8,p.color);else rect(-p.size/2,-p.size/2,p.size,p.size,p.color);ctx.restore();}
   ctx.globalAlpha=1;
@@ -139,9 +151,14 @@ function draw(){
   ctx.restore();
 }
 function level(){
-  if(kind==='pigblanket')return `被子飞了 ${game.covered} 次`;
+  if(kind==='pigblanket')return `盖好 ${game.covered} 次 · 等它憋气再噗`;
   if(kind==='giraffehat')return `戴好 ${game.hats} 顶 · 第 ${game.round} 次劝它`;
-  if(kind==='pigeon')return `说了 ${game.requests} 次借过 · 放行 ${game.passed} 次`;
+  if(['pigeon','koi'].includes(kind))return `吃掉 ${game.fed} 粒 · 慢慢喂，没有倒计时`;
+  if(kind==='scratch')return '刮画小铺 · 随便画，画好可以保存';
+  if(kind==='beaver')return `第 ${game.round} 轮 · 水位 ${Math.round(game.water*100)}%`;
+  if(kind==='penguin')return `叠了 ${game.scoops.length} / 8 球 · 送出 ${game.served} 份`;
+  if(kind==='fox')return `偷了 ${game.stolen} 只袜子`;
+  if(kind==='octopus')return `拧开 ${game.lids} 个瓶盖 · 顺时针转两圈`;
   if(kind==='bearwash')return `${BEAR_NAMES[game.bearStage]} · ${game.bearStage===2?'洗得白白净净':`洗净 ${Math.min(100,Math.floor(game.bearClean/game.bearRequired*100))}%`}`;
   if(kind==='sandapao')return `已出 ${game.bowls} 碗 · ${game.snackState==='failed'?'甩失手了':game.snackState==='present'?'出碗！':game.snackState==='syrup'?'按住淋红糖':`这碗甩了 ${game.batchCount} / 3 颗`}`;
 
@@ -158,7 +175,7 @@ function level(){
   if(kind==='mochi')return `第 ${game.round} 份 · 咚咚咚`;
   if(kind==='rug')return `第 ${game.rugRound} 张 · 慢慢洗`;
   if(kind==='piano')return `小猫演奏了 ${game.pianoIndex} 次`;
-  if(kind==='brawl')return `第 ${game.round} 波 · 纸片满天飞`;
+  if(kind==='brawl')return `第 ${game.round} 条街 · 拍飞 ${game.kos} 个 · ${game.combo} 连击`;
   if(kind==='magic')return '年度最没用魔术师';
   if(kind==='croc')return game.crocClosed?'咬到了！再点一下开嘴':`第 ${game.round} 轮 · 哪颗是机关？`;
 

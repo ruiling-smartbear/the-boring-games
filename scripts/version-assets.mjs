@@ -18,7 +18,7 @@ async function versionPages(dir){
     if(entry.isDirectory()){await versionPages(path);continue;}
     if(!entry.name.endsWith('.html'))continue;
     const html=await readFile(path,'utf8');
-    await writeFile(path,html.replace(/(src="game\.js|href="style\.css)(?:\?[^"]*)?"/g,`$1?v=${version}"`));
+    await writeFile(path,html.replace(/(src="game\.js|href="style\.css|href="icon\.svg|src="art\/[^"?]+\.svg)(?:\?[^"]*)?"/g,`$1?v=${version}"`));
   }
 }
 await versionPages(directory);
