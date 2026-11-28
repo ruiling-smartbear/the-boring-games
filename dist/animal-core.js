@@ -30,7 +30,7 @@ export class AnimalGame{
   constructor(kind,width=960,random=Math.random){this.kind=kind;this.width=width;this.random=random;this.reset();}
   reset(){
     Object.assign(this,{status:'ready',t:0,score:0,held:false,charge:0,shake:0,events:[],particles:[],waves:[],toast:'',toastTimer:0,pointer:null,round:1,cooldown:0});
-    if(this.kind==='pouch'){this.guesses=0;this.correct=0;this.pouchCursor=0;this.newPouch();}
+    if(this.kind==='pouch'){this.guesses=0;this.correct=0;this.pouchFinish=0;this.pouchCursor=0;this.newPouch();}
     if(this.kind==='capybara'){
       this.stack=[{x:this.width/2,y:301,w:100,h:36,face:1}];this.height=1;this.score=1;this.perfects=0;this.camera=0;this.wobble=0;this.towerState='moving';this.fallClock=0;this.newCapy();
     }
@@ -46,7 +46,7 @@ export class AnimalGame{
     if(this.status!=='running')return;
     if(p)this.move(p);else this.pointer=null;
     if(this.kind==='pouch'){
-      if(this.pouchState==='reveal'){this.round++;this.newPouch();return;}
+      if(this.pouchState==='reveal'){if(this.guesses>=15)return;this.round++;this.newPouch();return;}
       const buttons=pouchButtons(this.width),index=p?buttons.findIndex(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h):this.pouchCursor;
       this.guess(index);return;
     }
@@ -125,8 +125,9 @@ export class AnimalGame{
   update(dt){
     if(this.status!=='running')return;dt=clamp(dt,0,.05);this.t+=dt;this.toastTimer-=dt;this.cooldown=Math.max(0,this.cooldown-dt);this.shake=Math.max(0,this.shake-dt*20);
     for(const p of this.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=310*dt;p.life-=dt;}this.particles=this.particles.filter(p=>p.life>0);
+    if(this.kind==='pouch'&&this.pouchState==='reveal'&&this.guesses>=15){this.pouchFinish-=dt;if(this.pouchFinish<=0){this.status='over';return;}}
     if(this.kind==='pouch'&&this.pouchState==='shake'){
-      this.pouchTimer-=dt;if(this.pouchTimer<=0){this.pouchResult=Math.floor(this.random()*3);this.guesses++;const won=this.pouchResult===this.pouchChoice;this.correct+=Number(won);this.score+=won?20:2;this.pouchState='reveal';this.say(won?'蒙对了！纯属运气。':'猜错了。袋鼠也刚知道里面是什么。');this.events.push(won?'chime':'boing');this.burst(this.width/2,160,'#e5aa59',22);}
+      this.pouchTimer-=dt;if(this.pouchTimer<=0){this.pouchResult=Math.floor(this.random()*3);this.guesses++;const won=this.pouchResult===this.pouchChoice;this.correct+=Number(won);this.score+=won?20:0;this.pouchState='reveal';this.pouchFinish=this.guesses>=15?1.5:0;this.say(won?'猜对了':'猜错了');this.events.push(won?'chime':'boing');this.burst(this.width/2,160,'#e5aa59',22);}
     }
     if(this.kind==='capybara'){
       const top=this.stack[this.stack.length-1];this.camera+=(Math.max(0,165-top.y)-this.camera)*Math.min(1,dt*6);this.wobble*=Math.exp(-dt*3);

@@ -22,7 +22,7 @@ function segmentHit(x1,y1,x2,y2,b){
 export class OfficeGame{
   constructor(kind,width=960,random=Math.random){this.kind=kind;this.width=width;this.random=random;this.reset();}
   reset(){
-    Object.assign(this,{status:'ready',t:0,score:0,held:false,shake:0,charge:0,events:[],particles:[],waves:[],popups:[],toast:'',toastTimer:0,hearts:this.kind==='monkey'?5:3,inv:0,round:1,combo:0,comboTime:0,popped:0,balloons:[],darts:[],spawn:.3,shot:0,aim:{x:this.width*.7,y:120},pointer:null,keyboardAim:true,bossPhase:'away',phaseClock:3,suspicion:0,fishProgress:0,slackSeconds:0,chomp:0,sheet:1,reload:0,cells:wrapLayout(this.width),wrapMode:this.wrapMode??'classic',popQueue:[],squeeze:0,duckBounce:0,duckCount:0,miniDucks:[],keys:keyboardLayout(this.width),fruitMode:this.fruitMode??'classic',fruits:[],cuts:[],sliceTrail:[],lastSlice:null,mergeBalls:[],mergeNext:0,mergeX:this.width/2,mergeDanger:0,melonCount:0,wheel:0,pins:[0,Math.PI],pinsLeft:6,pinShots:[],wheelDirection:1});
+    Object.assign(this,{status:'ready',t:0,score:0,held:false,shake:0,charge:0,events:[],particles:[],waves:[],popups:[],toast:'',toastTimer:0,hearts:this.kind==='monkey'?5:3,inv:0,round:1,combo:0,comboTime:0,popped:0,balloons:[],bigCow:null,cowPopped:0,darts:[],spawn:.3,shot:0,aim:{x:this.width*.7,y:120},pointer:null,keyboardAim:true,bossPhase:'away',phaseClock:3,suspicion:0,fishProgress:0,slackSeconds:0,chomp:0,sheet:1,reload:0,cells:wrapLayout(this.width),wrapMode:this.wrapMode??'classic',popQueue:[],squeeze:0,duckBounce:0,duckCount:0,miniDucks:[],keys:keyboardLayout(this.width),fruitMode:this.fruitMode??'classic',fruits:[],cuts:[],sliceTrail:[],lastSlice:null,mergeBalls:[],mergeNext:0,mergeX:this.width/2,mergeDanger:0,melonCount:0,wheel:0,pins:[0,Math.PI],pinsLeft:6,pinShots:[],wheelDirection:1});
   }
   start(){
     this.reset();this.status='running';
@@ -70,10 +70,12 @@ export class OfficeGame{
     if(this.combo>3&&this.combo%3===0)this.say(`${this.combo} 连爆！`);
   }
   popBoast(point){
+    if(this.bigCow&&(!point||Math.hypot(point.x-this.width*.45,point.y-177)<this.bigCow.r+30)){if(this.shot>0)return;this.shot=.13;this.bigCow.hp--;this.bigCow.r+=7;this.events.push('boing');this.shake=3;if(this.bigCow.hp<=0){this.score+=250;this.cowPopped++;this.burst(this.width*.45,177,'#E5A623',60);this.burst(this.width*.45,177,'#F3E2B9',40);this.bigCow=null;this.events.push('blast','fart');}return;}
     const candidates=this.balloons.filter(b=>!b.dead);
     const b=point?candidates.slice().reverse().find(b=>Math.hypot((point.x-b.x),((point.y-b.y)*.85))<b.r+9):candidates.sort((a,b)=>a.y-b.y)[0];
     if(!b)return;
     this.popEffect(b,b.color,20+Math.min(50,this.combo*5));this.chomp=.45;
+    if(this.popped%12===0&&!this.bigCow)this.bigCow={r:Math.min(85,this.width*.19),hp:5,max:5};
     if(this.popped%10===0){this.round++;this.score+=100;this.shake=9;this.burst(this.width-85,200,'#ffdc70',35);this.say('估值蒸发 10 个亿！');this.events.push('blast');}
   }
   fire(){
@@ -134,6 +136,7 @@ export class OfficeGame{
     }else this.suspicion=Math.max(0,this.suspicion-dt*2.5);
   }
   brag(dt){
+    if(this.held&&this.shot<=0){this.popBoast(this.pointer);this.shot=.14;}
     this.spawn-=dt;
     if(this.spawn<=0){
       const margin=Math.min(125,this.width*.22);
@@ -171,7 +174,7 @@ export class OfficeGame{
   }
   releaseDuck(){
     const power=this.squeeze,points=5+Math.round(power*15);this.score+=points;this.duckCount++;this.popped++;this.duckBounce=.65;this.squeeze=0;this.events.push('quack');this.popup('嘎！ +'+points,this.width/2,125);
-    if(power>.85){this.score+=20;this.say('鸭力释放！');this.burst(this.width/2,170,'#ffda68',30);for(let i=0;i<7;i++)this.miniDucks.push({x:this.width/2,y:180,vx:(this.random()-.5)*330,vy:-150-this.random()*170,life:1.3,angle:this.random()*3});}
+    if(power>.85){this.score+=20;this.burst(this.width/2,170,'#ffda68',30);for(let i=0;i<7;i++)this.miniDucks.push({x:this.width/2,y:180,vx:(this.random()-.5)*330,vy:-150-this.random()*170,life:1.3,angle:this.random()*3});}
   }
   duck(dt){
     if(this.held)this.squeeze=Math.min(1,this.squeeze+dt*1.2);
@@ -210,13 +213,14 @@ export class OfficeGame{
     for(const p of this.sliceTrail)p.life-=dt;this.sliceTrail=this.sliceTrail.filter(p=>p.life>0).slice(-16);
     this.round=Math.floor(this.popped/20)+1;
   }
-  mergeBounds(){const size=Math.min(370,this.width-42);return {left:this.width/2-size/2,right:this.width/2+size/2,top:80,bottom:331};}
+  mergeBounds(){const size=Math.min(570,this.width-40);return {left:this.width/2-size/2,right:this.width/2+size/2,top:80,bottom:331};}
+  mergeWalls(y){const b=this.mergeBounds(),inset=34*clamp((y-b.top)/(b.bottom-b.top),0,1);return {left:b.left+inset,right:b.right-inset};}
   dropFruit(){if(this.shot>0)return;const bounds=this.mergeBounds(),r=MERGE_RADII[this.mergeNext];this.mergeBalls.push({x:clamp(this.mergeX,bounds.left+r,bounds.right-r),y:85,r,level:this.mergeNext,vx:0,vy:0,age:0});this.mergeNext=Math.floor(this.random()*3);this.shot=.5;this.events.push('drop');}
   merge(dt){
     const bounds=this.mergeBounds(),sub=dt/4;
     for(let step=0;step<4;step++){
       for(const b of this.mergeBalls){b.age+=sub;b.vy+=650*sub;b.x+=b.vx*sub;b.y+=b.vy*sub;b.vx*=.993;
-        if(b.x-b.r<bounds.left){b.x=bounds.left+b.r;b.vx=Math.abs(b.vx)*.3;}if(b.x+b.r>bounds.right){b.x=bounds.right-b.r;b.vx=-Math.abs(b.vx)*.3;}
+        const wall=this.mergeWalls(b.y);if(b.x-b.r<wall.left){b.x=wall.left+b.r;b.vx=Math.abs(b.vx)*.3+5;}if(b.x+b.r>wall.right){b.x=wall.right-b.r;b.vx=-Math.abs(b.vx)*.3-5;}
         if(b.y+b.r>bounds.bottom){b.y=bounds.bottom-b.r;b.vy=-Math.abs(b.vy)*.12;if(Math.abs(b.vy)<12)b.vy=0;}
       }
       const additions=[];

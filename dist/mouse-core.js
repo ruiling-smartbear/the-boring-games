@@ -16,6 +16,7 @@ export function mouseRoute(g,target=g.goal){
   }
  }return [];
 }
+export function mouseHasRoute(traps,walls){const blocked=new Set([...walls,...traps.filter(t=>t.type==='block')].map(p=>key(p.c,p.r))),seen=new Set(['0,2']),queue=[{c:0,r:2}];while(queue.length){const p=queue.shift();if(p.c===9&&p.r===2)return true;for(const [dc,dr]of [[1,0],[-1,0],[0,1],[0,-1]]){const c=p.c+dc,r=p.r+dr,k=key(c,r);if(c<0||c>9||r<0||r>4||blocked.has(k)||seen.has(k))continue;seen.add(k);queue.push({c,r});}}return false;}
 export class MouseGame{
  constructor(kind='mousetrap',width=960,random=Math.random){this.kind=kind;this.width=width;this.random=random;this.level=1;this.reset();}
  reset(){Object.assign(this,{status:'ready',t:0,score:0,held:false,charge:0,shake:0,events:[],particles:[],waves:[],toast:'',toastTimer:0,round:1,caught:0,escaped:0});this.newPlan();}
@@ -25,7 +26,7 @@ export class MouseGame{
  say(t){this.toast=t;this.toastTimer=1.9;}
  inventory(type){return {glue:7,block:2,bait:2}[type]-this.traps.filter(t=>t.type===type).length;}
  press(p){if(this.status!=='running')return;if(!p){if(this.phase==='plan')this.launch();else if(['caught','escaped'].includes(this.phase))this.next();return;}if(this.phase!=='plan')return;const l=mouseLayout(this.width),c=Math.floor((p.x-l.left)/l.cell),r=Math.floor((p.y-l.top)/l.cell);this.place(c,r);}
- place(c,r){if(this.status!=='running'||this.phase!=='plan'||c<0||c>9||r<0||r>4)return false;if((c===0&&r===2)||(c===9&&r===2)||this.walls.some(p=>p.c===c&&p.r===r)){this.say('门口、奶酪和墙上不能放。');return false;}const old=this.traps.findIndex(p=>p.c===c&&p.r===r);if(this.tool==='erase'||old>=0&&this.traps[old].type===this.tool){if(old>=0)this.traps.splice(old,1);return true;}if(this.inventory(this.tool)<=0){this.say('用完了，先点橡皮收回一块。');return false;}if(old>=0)this.traps.splice(old,1);this.traps.push({c,r,type:this.tool});this.events.push('drop');return true;}
+ place(c,r){if(this.status!=='running'||this.phase!=='plan'||c<0||c>9||r<0||r>4)return false;if((c===0&&r===2)||(c===9&&r===2)||this.walls.some(p=>p.c===c&&p.r===r)){this.say('门口、奶酪和墙上不能放。');return false;}const old=this.traps.findIndex(p=>p.c===c&&p.r===r);if(this.tool==='erase'||old>=0&&this.traps[old].type===this.tool){if(old>=0)this.traps.splice(old,1);return true;}if(this.inventory(this.tool)<=0){this.say('用完了，先点橡皮收回一块。');return false;}const next=this.traps.filter((t,i)=>i!==old);next.push({c,r,type:this.tool});if(!mouseHasRoute(next,this.walls)){this.say('留一条路');return false;}this.traps=next;this.events.push('drop');return true;}
  move(){} release(){this.held=false;}
  launch(){if(this.status!=='running'||this.phase!=='plan')return;this.phase='run';this.say(`${MOUSE_LEVELS[this.level-1].name}出洞了！`);this.events.push('rattle');this.planStep();}
  next(){if(this.status!=='running'||!['caught','escaped'].includes(this.phase))return;if(this.phase==='caught'){this.level=Math.min(5,this.level+1);this.round++;}this.newPlan();}
