@@ -81,7 +81,7 @@ for(const width of [400,960]){
 }
 const wheel=new OfficeGame('pins',600,()=>.5);wheel.start();wheel.pins=[];wheel.pinsLeft=1;wheel.press();step(wheel,.25);assert.equal(wheel.round,2);assert.ok(wheel.score>=100);
 const collisionWheel=new OfficeGame('pins',600,()=>.5);collisionWheel.start();collisionWheel.pins=[Math.PI/2-.165];collisionWheel.press();step(collisionWheel,.2);assert.equal(collisionWheel.hearts,2);assert.equal(collisionWheel.pinsLeft,6);assert.equal(collisionWheel.round,1);
-assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,41);
+assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,42);
 for(const path of Object.values(ART))if(path)assert.ok(existsSync(new URL('dist/'+path,import.meta.url)),path);
 console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 40 distinct games and all artwork paths.');
 
@@ -278,7 +278,7 @@ for(const width of [400,960]){
  const big=new OfficeGame('brag',width,()=>.5);big.start();big.bigCow={r:80,hp:5,max:5};for(let i=0;i<5;i++){big.popBoast();step(big,.15);}assert.equal(big.bigCow,null);assert.equal(big.cowPopped,1);assert.ok(big.score>=250);
 }
 for(const entry of GAMES)if(entry.art)assert.ok(existsSync(new URL('dist/'+entry.art,import.meta.url)),entry.art);
-assert.equal(GAMES.length,41);assert.ok(!GAMES.some(g=>['fox','octopus','pins'].includes(g.id)));
+assert.equal(GAMES.length,42);assert.ok(!GAMES.some(g=>['fox','octopus','pins'].includes(g.id)));
 console.log('Passed: 40 games; three dinosaur powers/buffering/boss win, outdoor dog route/stamina/timer, 2048 merge/undo/loss, shaped pizza/toppings/heat/serving, persistent learned skills, all six boss attack telegraphs, 15-round pouch settlement and giant-cow payoff.');
 for(const id of ['brag','merge','duck','shark','dino'])assert.equal(GAMES.find(g=>g.id===id).art,`art/moyu-${id}-icon.svg`);
 for(const width of [400,960]){
@@ -353,3 +353,22 @@ for(const width of [400,960]){
 }
 for(const event of ['candy-thread','candy-toy','candy-dish','candy-boil','candy-dip','candy-roll','candy-lift','candy-fan','candy-paper','candy-crack','candy-burn']){const before=audioLog.osc.length+audioLog.noise.length;sound(event,true);assert.ok(audioLog.osc.length+audioLog.noise.length>before,event);const muted=audioLog.osc.length+audioLog.noise.length;sound(event,false);assert.equal(audioLog.osc.length+audioLog.noise.length,muted);}
 console.log('Passed: 41 games; 16 mixable tanghulu materials and custom labels, bounded skewer/undo, simmer/sweet-spot/burn recovery, full rotational coating, fan/cool/wrap, single score settlement, keyboard, pause/resize/restart and every new sound with mute.');
+
+const {HotpotGame,HOTPOT_ITEMS}=await import('./dist/hotpot-core.js');
+for(const width of [400,960]){
+ const g=new HotpotGame('hotpot',width,()=>0);g.start();const sealed=g.lot.item;assert.equal(sealed.id,'beef');assert.equal(g.bid(89),false);assert.equal(g.bid(-2),false);assert.equal(g.bid(34),true);assert.equal(g.bid(2),false);assert.equal(g.pass(),false);assert.equal(g.guests[0].cash,88);assert.equal(g.closeAuction(),true);assert.equal(g.closeAuction(),false);assert.equal(g.lot.item,sealed);assert.equal(g.guests[0].cash,54);step(g,1.2);assert.equal(g.phase,'cook');const before=g.score;g.press({x:0,y:0});assert.equal(g.score,before);assert.equal(g.phase,'cook');step(g,2);assert.equal(g.scoop(),true);assert.equal(g.score,42);assert.equal(g.history.length,1);assert.equal(g.scoop(),false);assert.equal(g.score,42);assert.equal(g.guests[0].cash,54);assert.equal(g.next(),true);assert.equal(g.round,2);assert.equal(g.guests[0].cash,54);
+ const junk=new HotpotGame('hotpot',width,()=>.51);junk.start();assert.equal(junk.lot.item.kind,'junk');junk.bid(12);junk.closeAuction();step(junk,1.2);assert.equal(junk.phase,'cook');junk.scoop();assert.equal(junk.score,0);assert.equal(junk.guests[0].cash,76);assert.equal(junk.history.length,1);assert.equal(junk.lot.item.id,'sock');
+ const low=new HotpotGame('hotpot',width,()=>0);low.start();low.bid(10);low.closeAuction();step(low,1.2);low.scoop();assert.ok(low.score>0&&low.score<42);
+ const old=new HotpotGame('hotpot',width,()=>0);old.start();old.bid(10);old.closeAuction();step(old,1.2);step(old,6);old.scoop();assert.ok(old.score>0&&old.score<42);
+ const game=new HotpotGame('hotpot',width,()=>.5);game.start();for(let round=0;round<8;round++){game.pass();step(game,12);assert.equal(game.phase,'result');assert.ok(game.guests.every(p=>p.cash>=0&&p.cash<=88));assert.equal(game.history.length,round+1);game.next();}assert.equal(game.status,'over');assert.equal(game.history.length,8);assert.equal(game.guests.reduce((n,p)=>n+88-p.cash,0),game.history.reduce((n,o)=>n+o.price,0));assert.equal(game.bid(2),false);assert.equal(game.next(),false);const snap=JSON.stringify(game);step(game,3);assert.equal(JSON.stringify(game),snap);
+ const paused=new HotpotGame('hotpot',width);paused.start();paused.status='paused';const frozen=JSON.stringify(paused);step(paused,3);assert.equal(paused.bid(2),false);assert.equal(paused.closeAuction(),false);assert.equal(JSON.stringify(paused),frozen);paused.resize(width,width===400?960:400);paused.start();assert.equal(paused.round,1);assert.equal(paused.score,0);assert.ok(paused.guests.every(p=>p.cash===88));
+}
+// The same optimistic clue can accompany either good food or literal rubbish.
+for(const itemRoll of [0,.51]){const g=new HotpotGame('hotpot',400);g.start();const sequence=[itemRoll,.1,0,.1,.5];g.random=()=>sequence.shift()??.5;g.beginLot();assert.equal(g.lot.clue,'进口');assert.equal(g.lot.item.kind,itemRoll===0?'food':'junk');const item=g.lot.item;g.bid(20);assert.equal(g.lot.item,item);step(g,1.2);assert.equal(g.hint,'进口');}
+assert.ok(HOTPOT_ITEMS.some(p=>p.kind==='prize'));
+{
+ const s=new ScratchGame('scratch',400);s.start();s.press({x:60,y:120});assert.equal(s.events.length,0);s.move({x:140,y:120});assert.deepEqual(s.events,['scratch-drag']);s.events=[];s.update(.1);s.move({x:140,y:120});assert.equal(s.events.length,0);s.release();step(s,.2);s.press({x:60,y:120});s.move({x:140,y:120});assert.equal(s.events.length,0);s.move({x:1,y:1});const count=s.strokes.length;step(s,.4);assert.equal(s.strokes.length,count);s.release();
+ const oscillators=audioLog.osc.length,grains=audioLog.noise.length,gains=audioLog.gains.length;sound('scratch-drag',true);assert.equal(audioLog.osc.length,oscillators);assert.equal(audioLog.noise.length,grains+1);assert.ok(audioLog.gains.slice(gains).every(g=>g.gain.points.every(([v])=>v<=.023)));sound('scratch-drag',false);assert.equal(audioLog.noise.length,grains+1);
+}
+for(const event of ['pot-bid','pot-hammer','pot-open','pot-simmer','pot-scoop','pot-bowl','pot-junk']){const count=audioLog.osc.length+audioLog.noise.length;sound(event,true);assert.ok(audioLog.osc.length+audioLog.noise.length>count);const muted=audioLog.osc.length+audioLog.noise.length;sound(event,false);assert.equal(audioLog.osc.length+audioLog.noise.length,muted);}
+console.log('Passed: 42 games; locked mystery contents and independent misleading clues, real finite bid budgets, single payments, eight-round settlement, cooking timing, junk/prize reveals, NPC spending, pause/restart; quiet unpitched scratch noise only on fresh movement, no stationary or out-of-bounds drawing/sound, mute and hotpot audio.');
