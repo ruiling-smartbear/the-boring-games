@@ -1,3 +1,5 @@
+import {AnimalGame,ANIMAL_GAMES,POUCH_ITEMS} from './animal-core.js';
+import {drawAnimal} from './animal-view.js';
 import {TactileGame,TACTILE_GAMES,crocTeeth} from './tactile-core.js';
 import {drawTactile} from './tactile-view.js';
 import {PIANO_MODES,playPianoCue} from './piano-audio.js';
@@ -32,6 +34,7 @@ function resize(){
   const r=canvas.getBoundingClientRect(),old=world;if(!r.width||!r.height)return;
   world=Math.max(400,r.width/r.height*360);const dpr=Math.min(window.devicePixelRatio||1,2);
   canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);game.width=world;
+  if(old!==world&&ANIMAL_GAMES.includes(kind))game.resize(old,world);
   if(old!==world&&TACTILE_GAMES.includes(kind)){const ratio=world/old;for(const n of game.nodes)n.x*=ratio;for(const g of game.grains)g.x*=ratio;game.player.x*=ratio;for(const e of game.brawlers)e.x*=ratio;game.pointer=null;game.crocTeeth=crocTeeth(world);for(const m of game.melons)m.x*=ratio;}
   if(old!==world){if(game.status==='running')pause();if(game.kind==='wrap'){game.cells=wrapLayout(world);game.popQueue=[];}if(game.kind==='keys')game.keys=keyboardLayout(world);for(const b of game.balloons??[])b.x=Math.min(b.x,world-45);for(const f of game.fruits??[])f.x=clamp(f.x,35,world-35);if(game.kind==='merge'){const bounds=game.mergeBounds();game.mergeX=world/2;for(const b of game.mergeBalls)b.x=clamp(b.x,bounds.left+b.r,bounds.right-b.r);}}
   if(game.boss)game.boss.x=Math.min(game.boss.x,world-65);
@@ -41,7 +44,7 @@ function refreshTime(){const total=Math.floor(activeSeconds);$('#time').textCont
 function saveProgress(){best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);}
 function showOverlay(title,copy,label){$('#overlay-title').textContent=title;$('#overlay-copy').textContent=copy;$('#start').textContent=label;$('#overlay').hidden=false;$('#pause').hidden=true;}
 function select(next){
-  kind=getGame(next)?next:'slack';const d=getGame(kind);game=OFFICE_GAMES.includes(kind)?new OfficeGame(kind,world):TACTILE_GAMES.includes(kind)?new TactileGame(kind,world):new Game(kind,world);game.wrapMode=wrapMode;game.fruitMode=fruitMode;savedOver=false;
+  kind=getGame(next)?next:'slack';const d=getGame(kind);game=ANIMAL_GAMES.includes(kind)?new AnimalGame(kind,world):OFFICE_GAMES.includes(kind)?new OfficeGame(kind,world):TACTILE_GAMES.includes(kind)?new TactileGame(kind,world):new Game(kind,world);game.wrapMode=wrapMode;game.fruitMode=fruitMode;savedOver=false;
   $('#game-title').textContent=d.name;$('#game-desc').textContent=d.description;$('#game-kicker').textContent=d.tag;$('#controls').textContent=d.controls;$('#hint').textContent=d.hint;
   $('#screen').className='screen '+kind;$('#dino-options').hidden=kind!=='dino';$('#pause-key').textContent=['keys','piano'].includes(kind)?'Esc':'P';$('#lives').hidden=!d.lives;$('#announcement').textContent='';canvas.setAttribute('aria-label',d.name+'，'+d.controls);
   const artKeys={slack:['office-worker','bragging-boss','office-break'],brag:['bragging-boss','boss-stage','cow-balloon'],monkey:['monkey','monkey-jungle'],duck:['squeeze-duck'],fruit:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],merge:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],pins:['bragging-boss','boss-stage'],shark:['shark','boss-puffer','boss-octopus','boss-crab','sea-reef','sea-ruins','sea-abyss','rock']};
@@ -97,7 +100,7 @@ canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('poi
 window.addEventListener('keydown',e=>{
   const playing=game.status==='running'&&document.activeElement===canvas&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.isComposing;
   if(playing&&kind==='piano'&&e.code!=='Escape'&&(e.key.length===1||['Enter','Backspace','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))){e.preventDefault();if(!e.repeat)game.playKey(e.code);return;}
-  if(playing&&kind==='brawl'&&game.keyDown(e.code)){e.preventDefault();return;}
+  if(playing&&(kind==='brawl'||ANIMAL_GAMES.includes(kind))&&game.keyDown?.(e.code)){e.preventDefault();return;}
 if(e.code==='Escape'&&!e.repeat){if(game.status==='running')pause();else if(game.status==='paused')start();return;}if(kind==='keys'&&game.status==='running'&&/^[a-z]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.isComposing&&document.activeElement===canvas){e.preventDefault();game.tapKey(null,e.key);return;}if(e.code==='KeyP'&&!e.repeat){if(game.status==='running')pause();else if(game.status==='paused')start();return;}if(!['Space','ArrowUp'].includes(e.code))return;if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();if(e.repeat||keyDown)return;keyDown=true;if(game.status==='running')game.press();else start();});
 window.addEventListener('keyup',e=>{game.keyUp?.(e.code);if(['Space','ArrowUp'].includes(e.code)){keyDown=false;game.release();}});
 window.addEventListener('blur',()=>{keyDown=false;pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('pagehide',saveProgress);
@@ -115,7 +118,7 @@ function drawBird(){rect(0,0,world,360,'#f3f5f2');for(let i=0;i<5;i++)cloud(((i*
 function draw(){
   ctx.setTransform(canvas.width/world,0,0,canvas.height/360,0,0);ctx.save();
   if(game.shake>0)ctx.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
-  if(TACTILE_GAMES.includes(kind))drawTactile(ctx,game,world);else if(OFFICE_GAMES.includes(kind))drawOffice(ctx,game,world);else if(kind==='bird')drawBird();else if(kind==='dino')drawDino();else drawShark(ctx,game,world);
+  if(ANIMAL_GAMES.includes(kind))drawAnimal(ctx,game,world);else if(TACTILE_GAMES.includes(kind))drawTactile(ctx,game,world);else if(OFFICE_GAMES.includes(kind))drawOffice(ctx,game,world);else if(kind==='bird')drawBird();else if(kind==='dino')drawDino();else drawShark(ctx,game,world);
   for(const w of game.waves){ctx.strokeStyle=kind==='shark'?`rgba(222,254,255,${Math.max(0,w.life*2)})`:`rgba(255,245,198,${Math.max(0,w.life*2.5)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,Math.PI*2);ctx.stroke();}
   for(const p of game.particles){ctx.globalAlpha=clamp(p.life*1.8,0,1);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(game.t+p.x*.01);if(kind==='fruit')ellipse(0,0,p.size*.5,p.size*.8,p.color);else rect(-p.size/2,-p.size/2,p.size,p.size,p.color);ctx.restore();}
   ctx.globalAlpha=1;
@@ -123,6 +126,12 @@ function draw(){
   ctx.restore();
 }
 function level(){
+  if(kind==='capybara')return `叠到 ${game.height} 只 · 情绪依旧稳定`;
+  if(kind==='pouch')return `蒙对 ${game.correct} / ${game.guesses} 次 · 全靠运气`;
+  if(kind==='alpaca')return `吹散 ${game.popped} 团班味`;
+  if(kind==='seal')return `你抢到 ${game.caught} 盘 · 海豹抢到 ${game.stolen} 盘`;
+  if(kind==='hamster')return `存下 ${game.stored} 粒瓜子 · 起飞 ${game.flights} 次`;
+
   if(kind==='hippo')return `吃瓜 ${game.melonsFed} 块 · 套嘴 ${game.pumpkinsCaught} 次`;
   if(kind==='slime')return '揉一揉，没有任何任务';
   if(kind==='noodles')return `第 ${game.round} 碗 · ${game.folds} 根面`;
@@ -150,8 +159,13 @@ function level(){
 function frame(now){
   const dt=Math.min((now-last)/1000,.05)||0;last=now;const running=game.status==='running';game.update(dt);
   if(running){activeSeconds+=dt;saveClock+=dt;if(saveClock>=3){saveProgress();saveClock=0;}scores();refreshTime();}
-  if(game.status==='over'&&!savedOver){savedOver=true;best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);showOverlay('再来一把？',`${getGame(kind).end} 本局 ${Math.floor(game.score)} 分。`,'再玩！');$('#announcement').textContent=`游戏结束，本局 ${Math.floor(game.score)} 分。`;}
+  if(game.status==='over'&&!savedOver){savedOver=true;best[kind]=Math.max(Number(best[kind])||0,Math.floor(game.score));persist('little-break-best',best);persist('little-break-seconds',activeSeconds);showOverlay('再来一把？',`${getGame(kind).end} 本局 ${Math.floor(game.score)} ${getGame(kind).unit??'分'}。`,'再玩！');$('#announcement').textContent=`游戏结束，本局 ${Math.floor(game.score)} ${getGame(kind).unit??'分'}。`;}
   $('#level').textContent=level();
+  if(kind==='pouch'){
+    canvas.setAttribute('aria-label',game.pouchState==='reveal'?`袋鼠掏出${POUCH_ITEMS[game.options[game.pouchResult]].name}，点击继续`:`袋鼠盲袋：${game.options.map((id,i)=>`${i+1}，${POUCH_ITEMS[id].name}`).join('；')}`);
+    const reveal=game.pouchState==='reveal';if(reveal&&!game.pouchAnnounced){$('#announcement').textContent=`袋鼠掏出${POUCH_ITEMS[game.options[game.pouchResult]].name}。${game.toast}`;game.pouchAnnounced=true;}if(!reveal)game.pouchAnnounced=false;
+  }
+
   for(const cue of game.musicCues??[])playPianoCue(cue,pianoMode,soundOn);if(game.musicCues)game.musicCues.length=0;
   for(const event of new Set(game.events))sound(event,soundOn);game.events.length=0;draw();requestAnimationFrame(frame);
 }

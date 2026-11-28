@@ -1,4 +1,9 @@
 export const GAMES=[
+  {id:'capybara',name:'卡皮巴拉叠叠乐',tag:'情绪稳定地叠',icon:'🦫',color:'#c5dace',unit:'只',description:'卡皮巴拉从头顶路过。点一下，落座。歪了也先保持淡定。',intro:'能叠几只，算你本事。',controls:'点击 / 空格落下一只卡皮巴拉',hint:'对齐落下最稳，偏得太多会集体下水。叠高后镜头向上走，最高纪录按只数算。',end:'全员下水泡澡了。再搭个澡堂？'},
+  {id:'pouch',name:'袋鼠袋里有啥',tag:'纯蒙没有技巧',icon:'🦘',color:'#eac78a',description:'它的口袋装着拖鞋、月亮，甚至另一只袋鼠。选一个，蒙。',intro:'猜猜袋里藏着啥？',controls:'点击三个选项 / 数字 1、2、3 · 空格选高亮项',hint:'每轮三个候选，结果独立随机，完全没有技巧和保底。揭晓后点一下再猜。',end:'继续掏。'},
+  {id:'alpaca',name:'羊驼一口班味',tag:'吹过头会炸毛',icon:'🦙',color:'#ccdfb7',description:'羊驼把班味吹成泡泡。吹大一点，再一口送走。',intro:'这口气，憋了一整天。',controls:'按住吹泡泡 · 松口发射 · 移动瞄准',hint:'大泡泡能一口撞散一片烦恼。别一直吹，不然羊驼会给自己烫个头。',end:'接着吹。'},
+  {id:'seal',name:'海豹抢鱼饭局',tag:'慢了它就炫了',icon:'🦭',color:'#b9d8e1',description:'鱼一上桌，海豹和你只有一个能先吃到。',intro:'它已经盯这盘鱼很久了。',controls:'鱼上桌时点击 / 空格抢鱼',hint:'抢快一点，有时服务员会端上一只袜子。没有失败，海豹永远愿意再吃一盘。',end:'下一盘。'},
+  {id:'hamster',name:'仓鼠囤到起飞',tag:'一粒也不分你',icon:'🐹',color:'#e8caaa',description:'左边一粒，右边一粒。它说再塞最后一粒。',intro:'这两边脸，还能装。',controls:'按住塞瓜子 · 松手存粮 · 移到左右选择脸颊',hint:'塞满会翻滚起飞。松手可以提前藏好，瓜子存罐子里，继续囤。',end:'继续囤。'},
   {id:'croc',name:'鳄鱼机关牙',tag:'就赌这一颗',icon:'🐊',color:'#b6d497',description:'一颗机关牙，谁点谁被吓一跳。和朋友轮流试试。',intro:'它说它不咬人。',controls:'点击一颗牙 · 空格从左往右试',hint:'每轮机关随机换。啪地合嘴后再点一下，重新开局。',end:'再试一颗。'},
   {id:'hippo',name:'投喂李小姐',tag:'西瓜炫嘴里',icon:'🦛',color:'#bfc6e2',description:'李小姐是一只河马。今天的工作，是往她嘴里扔西瓜。',intro:'李小姐，开饭了。',controls:'按住瞄准嘴巴 · 松手扔西瓜 · 空格自动瞄准',hint:'嘴巴会动，要预判张嘴。西瓜难投，南瓜片能套在嘴上。扔偏就落水。',end:'继续开饭。'},
   {id:'piano',name:'小猫乱弹琴',tag:'乱按都好听',icon:'🐈',color:'#d6cddf',description:'键盘交给你，小猫负责好听。',intro:'请开始你的乱弹。',controls:'随便敲键盘 / 点击琴键 · Esc 暂停',hint:'野蜂飞舞、月光、吉姆诺佩蒂可乱按演奏，自由弹奏自动配和弦。星际穿越提供官方聆听链接。',end:'继续弹。'},

@@ -81,9 +81,9 @@ for(const width of [400,960]){
 }
 const wheel=new OfficeGame('pins',600,()=>.5);wheel.start();wheel.pins=[];wheel.pinsLeft=1;wheel.press();step(wheel,.25);assert.equal(wheel.round,2);assert.ok(wheel.score>=100);
 const collisionWheel=new OfficeGame('pins',600,()=>.5);collisionWheel.start();collisionWheel.pins=[Math.PI/2-.165];collisionWheel.press();step(collisionWheel,.2);assert.equal(collisionWheel.hearts,2);assert.equal(collisionWheel.pinsLeft,6);assert.equal(collisionWheel.round,1);
-assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,22);
+assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,27);
 for(const path of Object.values(ART))if(path)assert.ok(existsSync(new URL('dist/'+path,import.meta.url)),path);
-console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 22 distinct games and all artwork paths.');
+console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 27 distinct games and all artwork paths.');
 
 // New toys: test meaningful input/results, restart and paused state at both widths.
 const {TactileGame,TACTILE_GAMES,hippoMouth}=await import('./dist/tactile-core.js');
@@ -107,3 +107,27 @@ for(const width of [400,960]){
 for(const track of Object.values(PIANO_SCORES)){assert.ok(track.events.length>40);let previous=-1;for(const event of track.events){assert.ok(event.at>=previous);previous=event.at;assert.equal(event.notes.length,event.noteDurations.length);assert.ok(event.notes.every(n=>Number.isInteger(n)&&n>=21&&n<=108));assert.ok(event.noteDurations.every(n=>n>0));}}
 assert.deepEqual(pianoCue({step:0,index:0},'interstellar').notes,[]);
 console.log('Passed: soft-body recovery, noodle folds, magnet gravity, mochi input, continuous cleaning, score-driven piano, magic reveal, brawler knockout, crocodile trap/reopen, hippo mouth timing/pumpkin ring, all toy pause/restart and score integrity.');
+
+const {AnimalGame,ANIMAL_GAMES,POUCH_ITEMS,pouchButtons,alpacaMouth,stableTower}=await import('./dist/animal-core.js');
+assert.equal(POUCH_ITEMS.length,new Set(POUCH_ITEMS.map(i=>i.name)).size);
+for(const width of [400,960]){
+  // The same RNG result must reveal the same slot for every guess: no rigging.
+  for(const result of [0,1,2])for(const choice of [0,1,2]){
+    let randomValue=.4;const pouch=new AnimalGame('pouch',width,()=>randomValue);pouch.start();assert.equal(new Set(pouch.options).size,3);randomValue=(result+.5)/3;
+    pouch.guess(choice);pouch.guess((choice+1)%3);step(pouch,.8);assert.equal(pouch.pouchResult,result);assert.equal(pouch.guesses,1);assert.equal(pouch.correct,Number(result===choice));assert.equal(pouch.score,result===choice?20:2);
+    pouch.press();assert.equal(pouch.pouchState,'guess');assert.equal(pouch.guesses,1);pouch.press({x:0,y:0});assert.equal(pouch.pouchState,'guess');const b=pouchButtons(width)[2];pouch.press({x:b.x+b.w/2,y:b.y+b.h/2});assert.equal(pouch.pouchChoice,2);
+  }
+  const tower=new AnimalGame('capybara',width,()=>.8);tower.start();
+  for(let i=0;i<15;i++){
+    let attempts=0;while(Math.abs(tower.mover.x-tower.stack.at(-1).x)>3&&attempts++<1000)tower.update(1/60);
+    assert.ok(attempts<1000);tower.press();step(tower,.55);assert.equal(tower.height,i+2);assert.equal(tower.towerState,'moving');
+  }
+  assert.equal(tower.score,16);assert.equal(tower.perfects,15);assert.ok(tower.camera>300);assert.ok(stableTower(tower.stack));
+  tower.mover.x=width-62;tower.press();step(tower,.6);assert.equal(tower.towerState,'falling');const record=tower.score;step(tower,1.4);assert.equal(tower.status,'over');assert.equal(tower.score,record);tower.start();assert.equal(tower.score,1);assert.equal(tower.height,1);
+  const alpaca=new AnimalGame('alpaca',width,()=>.5);alpaca.start();const mouth=alpacaMouth(alpaca);alpaca.clouds=[{x:mouth.x+90,y:mouth.y,r:24,phase:-.5,label:'烦'}];alpaca.press({x:width-40,y:mouth.y});step(alpaca,.5);alpaca.release();assert.equal(alpaca.bubbles.length,1);const releaseScore=alpaca.score;alpaca.release();assert.equal(alpaca.bubbles.length,1);step(alpaca,.4);assert.ok(alpaca.popped>=1);assert.ok(alpaca.score>releaseScore);alpaca.press();step(alpaca,1.8);assert.ok(alpaca.hair>0);assert.equal(alpaca.held,false);assert.equal(alpaca.charge,0);
+  const seal=new AnimalGame('seal',width,()=>.5);seal.start();seal.press();assert.equal(seal.caught,0);step(seal,1.8);assert.equal(seal.sealState,'fish');seal.press();assert.equal(seal.caught,1);assert.equal(seal.score,20);seal.press();assert.equal(seal.score,20);step(seal,3.4);assert.ok(seal.stolen>=1);seal.sealState='fish';seal.bait='sock';seal.cooldown=0;seal.press();assert.equal(seal.caught,1);assert.equal(seal.score,20);
+  const hamster=new AnimalGame('hamster',width);hamster.start();hamster.press({x:width*.2,y:180});step(hamster,.45);assert.ok(hamster.cheeks[0]>0);assert.equal(hamster.cheeks[1],0);hamster.release();const portion=hamster.cheeks[0];step(hamster,.8);assert.equal(hamster.stored,portion);assert.equal(hamster.cheeks[0],0);hamster.press();step(hamster,2.5);assert.equal(hamster.hamsterState,'launch');hamster.release();step(hamster,1.5);assert.equal(hamster.flights,1);assert.equal(hamster.stored,portion+20);assert.ok(hamster.score>70);
+  for(const kind of ANIMAL_GAMES){const g=new AnimalGame(kind,width,()=>.5);g.start();g.press();step(g,.2);g.release();g.status='paused';const snapshot=JSON.stringify(g);step(g,3);assert.equal(JSON.stringify(g),snapshot);g.resize(width,width===400?960:400);assert.ok(Number.isFinite(g.width));g.start();assert.equal(g.score,kind==='capybara'?1:0);assert.equal(g.status,'running');}
+}
+const balanced=[{x:0,w:100},{x:20,w:100},{x:60,w:100}];assert.equal(stableTower(balanced),true);assert.equal(stableTower([...balanced,{x:80,w:100}]),false);
+console.log('Passed: independent random pouch outcomes for every guess, 16-cap tower/camera, cumulative center of mass, collapse/restart, bubble hits/overblow, seal timing/decoys, hamster storage/flight, animal pause/resize and 27-game regression.');

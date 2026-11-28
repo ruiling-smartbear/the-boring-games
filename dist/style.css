@@ -13,3 +13,5 @@
 @media(max-width:650px){.standalone .screen canvas{height:auto;aspect-ratio:10/9}}
 
 .official-track{padding:12px 16px;border-left:3px solid #d3ae54;background:#f4efdc}.official-track a{display:inline-block;border-bottom:1px solid currentColor;font-size:14px;font-weight:700;margin-bottom:8px}
+
+.capybara canvas,.pouch canvas,.seal canvas{cursor:pointer}.alpaca canvas,.hamster canvas{cursor:grab}.alpaca canvas:active,.hamster canvas:active{cursor:grabbing}
