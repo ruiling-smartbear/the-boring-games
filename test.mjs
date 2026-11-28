@@ -81,7 +81,7 @@ for(const width of [400,960]){
 }
 const wheel=new OfficeGame('pins',600,()=>.5);wheel.start();wheel.pins=[];wheel.pinsLeft=1;wheel.press();step(wheel,.25);assert.equal(wheel.round,2);assert.ok(wheel.score>=100);
 const collisionWheel=new OfficeGame('pins',600,()=>.5);collisionWheel.start();collisionWheel.pins=[Math.PI/2-.165];collisionWheel.press();step(collisionWheel,.2);assert.equal(collisionWheel.hearts,2);assert.equal(collisionWheel.pinsLeft,6);assert.equal(collisionWheel.round,1);
-assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,45);
+assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,49);
 for(const path of Object.values(ART))if(path)assert.ok(existsSync(new URL('dist/'+path,import.meta.url)),path);
 console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 40 distinct games and all artwork paths.');
 
@@ -278,7 +278,7 @@ for(const width of [400,960]){
  const big=new OfficeGame('brag',width,()=>.5);big.start();big.bigCow={r:80,hp:5,max:5};for(let i=0;i<5;i++){big.popBoast();step(big,.15);}assert.equal(big.bigCow,null);assert.equal(big.cowPopped,1);assert.ok(big.score>=250);
 }
 for(const entry of GAMES)if(entry.art)assert.ok(existsSync(new URL('dist/'+entry.art,import.meta.url)),entry.art);
-assert.equal(GAMES.length,45);assert.ok(!GAMES.some(g=>['fox','octopus','pins'].includes(g.id)));
+assert.equal(GAMES.length,49);assert.ok(!GAMES.some(g=>['fox','octopus','pins'].includes(g.id)));
 console.log('Passed: 40 games; three dinosaur powers/buffering/boss win, outdoor dog route/stamina/timer, 2048 merge/undo/loss, shaped pizza/toppings/heat/serving, persistent learned skills, all six boss attack telegraphs, 15-round pouch settlement and giant-cow payoff.');
 for(const id of ['brag','merge','duck','shark','dino'])assert.equal(GAMES.find(g=>g.id===id).art,`art/moyu-${id}-icon.svg`);
 for(const width of [400,960]){
@@ -382,3 +382,18 @@ for(const width of [400,960]){
 }
 for(const event of ['desk-corn','desk-ice','desk-pen-down','desk-pen-up','desk-refill']){const before=audioLog.noise.length+audioLog.osc.length;sound(event,true);assert.ok(audioLog.noise.length+audioLog.osc.length>before);const muted=audioLog.noise.length+audioLog.osc.length;sound(event,false);assert.equal(audioLog.noise.length+audioLog.osc.length,muted);}
 console.log('Passed: 45 games; corn detachment/ballistic collection, no duplicate kernels, ice polygon hits and crack propagation, independent pen toggles/springs, held keyboard play, automatic fresh sheets, persistent scores, resize/pause/restart and quiet sounds with mute.');
+
+const {sunflowerLayout}=await import('./dist/desk-toys-core.js');
+const {QuietToyGame,hairPositions}=await import('./dist/quiet-toys-core.js');
+const {sortedGames,SHELF_SORTS}=await import('./dist/catalog-order.js');
+assert.equal(GAMES.length,49);assert.ok(new DeskToyGame('corn',400).cells.length>300);assert.equal(sunflowerLayout(400).length,310);
+for(const width of [400,960]){
+ const sun=new DeskToyGame('sunflower',width,()=>.5);sun.start();const seed=sun.cells[0];sun.press(seed);sun.release();assert.equal(sun.score,1);sun.hit(seed);assert.equal(sun.score,1);for(const p of sun.cells)sun.hit(p);assert.equal(sun.score,310);step(sun,1.2);assert.equal(sun.sheet,2);assert.equal(sun.collected,310);assert.equal(sun.cells.filter(p=>p.popped).length,0);assert.equal(sun.events.length,0);
+ const beans=new DeskToyGame('edamame',width,()=>.5);beans.start();const pod=beans.cells[0];for(let i=0;i<3;i++)beans.hit(pod);assert.equal(pod.count,3);assert.equal(pod.popped,true);assert.equal(beans.score,3);beans.hit(pod);assert.equal(beans.score,3);for(const p of beans.cells)for(let i=0;i<3;i++)beans.hit(p);assert.equal(beans.score,24);step(beans,1.2);assert.equal(beans.sheet,2);assert.equal(beans.collected,24);assert.equal(beans.events.length,0);
+ const hair=new QuietToyGame('threehairs',width,()=>.5);hair.start();let h=hairPositions(width)[0];hair.press({x:h.tx,y:h.ty});hair.move({x:h.tx,y:h.ty-50});assert.equal(hair.hairs[0],true);assert.equal(hair.score,10);assert.equal(hair.pluck(),false);for(let i=1;i<3;i++){h=hairPositions(width)[i];hair.press({x:h.tx,y:h.ty});hair.move({x:h.tx,y:h.ty-50});}assert.equal(hair.phase,'bald');assert.equal(hair.score,60);assert.equal(hair.totalPlucked,3);step(hair,1.5);assert.equal(hair.round,2);assert.ok(hair.hairs.every(p=>!p));assert.equal(hair.score,60);
+ const sneak=new QuietToyGame('threehairs',width,()=>.5);sneak.start();sneak.watch='warning';sneak.watchClock=.01;sneak.press();step(sneak,.03);assert.equal(sneak.phase,'caught');assert.equal(sneak.caught,1);assert.equal(sneak.totalPlucked,0);step(sneak,1.2);assert.equal(sneak.watch,'sleep');sneak.watch='warning';sneak.watchClock=.01;sneak.press();sneak.release();step(sneak,.03);assert.equal(sneak.phase,'play');assert.equal(sneak.watch,'awake');assert.equal(sneak.caught,1);
+ const tape=new QuietToyGame('peeltape',width);tape.start();const strip=tape.tapes[0],p={x:strip.x+4,y:strip.y+10};tape.press(p);tape.move({x:p.x+20,y:p.y});tape.release();const partial=strip.progress;assert.ok(partial>0&&partial<1);tape.press(p);tape.move({x:p.x,y:p.y-90});assert.equal(strip.peeled,true);assert.equal(tape.score,1);assert.equal(tape.peel(),false);for(let i=1;i<9;i++){tape.press();step(tape,1.3);tape.release();}assert.equal(tape.score,9);step(tape,1);assert.equal(tape.round,2);assert.ok(tape.tapes.every(t=>!t.peeled));
+ for(const kind of ['threehairs','peeltape']){const g=new QuietToyGame(kind,width);g.start();g.press();step(g,.3);g.release();g.status='paused';const snap=JSON.stringify(g);step(g,3);g.press();assert.equal(g.next(),false);assert.equal(JSON.stringify(g),snap);g.resize(width,width===400?960:400);g.start();assert.equal(g.score,0);assert.equal(g.round,1);assert.equal(g.events.length,0);}
+}
+const catalogBefore=GAMES.map(g=>g.id);for(const mode of Object.keys(SHELF_SORTS)){const games=sortedGames(GAMES,mode);assert.equal(games.length,49);assert.equal(new Set(games.map(g=>g.id)).size,49);assert.deepEqual([...games.map(g=>g.id)].sort(),[...catalogBefore].sort());assert.deepEqual(games.map(g=>g.id),sortedGames(GAMES,mode).map(g=>g.id));}assert.deepEqual(GAMES.map(g=>g.id),catalogBefore);assert.equal(sortedGames(GAMES,'relax')[0].id,'wrap');assert.ok(sortedGames(GAMES,'fun').slice(0,12).some(g=>g.id==='threehairs'));assert.deepEqual(sortedGames(GAMES,'invalid'),sortedGames(GAMES,'overall'));
+console.log('Passed: 49 games; 337 corn kernels and 310 sunflower seeds, independent three-bean pods and collected counts, three unique hair pulls with wake warning/catch/recovery, resumable multidirectional tape peeling, silent new toys, pause/resize/restart, and stable lossless three-mode shelf rankings.');

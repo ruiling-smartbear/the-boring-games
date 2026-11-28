@@ -1,4 +1,8 @@
 export const GAMES=[
+  {id:'sunflower',name:'抠葵花籽',tag:'满满一大盘',art:'art/moyu-sunflower-icon.svg',icon:'🌻',color:'#d6bd78',description:'',intro:'抠葵花籽',controls:'按住划过抠瓜子 · 空格连续抠',hint:'310颗葵花籽，抠完自动换一朵。也可以随时换向日葵。',end:'再抠一盘。'},
+  {id:'edamame',name:'挤毛豆',tag:'一颗颗蹦出来',art:'art/moyu-edamame-icon.svg',icon:'🫛',color:'#b3c89a',description:'',intro:'挤毛豆',controls:'按住 / 划过豆荚 · 空格连续挤',hint:'每根豆荚三颗豆，挤完会露出空壳。八根挤完自动补新。',end:'再挤。'},
+  {id:'peeltape',name:'撕胶带',tag:'抓个角往外拉',art:'art/moyu-peeltape-icon.svg',icon:'🩹',color:'#c5c9ab',description:'',intro:'撕胶带',controls:'抓住拖动撕开 · 空格慢慢撕',hint:'胶带可以往任意方向拉，松手后会保留已经撕开的部分。撕完一张会自动换新。',end:'再撕一张。'},
+  {id:'threehairs',name:'偷偷薅三根',tag:'最后三根头发',art:'art/moyu-threehairs-icon.svg',icon:'👴',color:'#d4bea3',description:'',intro:'偷偷薅三根',controls:'闭眼时往上薅 · 睁眼前松手 · 空格也能薅',hint:'头发抓住后往上拉。眉毛动是快醒的预兆，睁眼还抓着就会被发现。三根全薅完换下一位。',end:'再薅。'},
   {id:'corn',name:'掰玉米粒',tag:'一粒一粒',art:'art/moyu-corn-icon.svg',icon:'🌽',color:'#e0cc8f',description:'',intro:'掰玉米粒',controls:'按住 / 划过掰玉米 · 空格连续掰',hint:'玉米粒会弹进小碗，掰完自动换一根。也可以随时换玉米。',end:'再掰。'},
   {id:'thinice',name:'踩碎薄冰',tag:'咔嚓一整块',art:'art/moyu-thinice-icon.svg',icon:'🧊',color:'#b9d5d2',description:'',intro:'踩碎薄冰',controls:'点按 / 划过踩冰 · 空格连续踩',hint:'每一片冰都能敲碎，裂纹会蔓延到旁边。全部碎掉后换新冰。',end:'再踩。'},
   {id:'pens',name:'按圆珠笔',tag:'咔哒咔哒',art:'art/moyu-pens-icon.svg',icon:'🖊️',color:'#cfb8a7',description:'',intro:'按圆珠笔',controls:'按住 / 划过按笔 · 空格轮流按',hint:'每支笔都有独立的弹簧、笔尖和颜色，按下伸出，再按收回。可以换一把新颜色。',end:'再按。'},
