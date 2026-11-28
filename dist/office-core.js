@@ -1,10 +1,12 @@
 import {clamp} from './core.js';
+import {MERGE_RADII,mergeBounds,mergeWalls,dropMergeFruit,tickMerge} from './merge-core.js';
+export {MERGE_RADII} from './merge-core.js';
 
 export const OFFICE_GAMES=['slack','brag','monkey','wrap','duck','keys','fruit','merge','pins'];
 export const BOASTS=['明天上市','年薪百万','行业第一','改变世界','十倍增长','马上加薪','五分钟搞定','下个独角兽','工资下次一定','团队就是家人','格局打开一点','饼是零卡的','融资在路上了','先干再说','对标宇宙第一','这需求很简单','我有个小想法','加班就是福利','年底人人分红','AI会自己写','下周就财务自由','先别谈钱'];
 export const BRAG_SHAPES=['cow','speech','burst','pancake','round'];
 export const FRUITS=[{art:'fruit-watermelon',color:'#fb7891',name:'西瓜'},{art:'fruit-orange',color:'#ffbd56',name:'橙子'},{art:'fruit-strawberry',color:'#fa738a',name:'草莓'}];
-export const MERGE_RADII=[12,16,21,27,34,43,55];
+
 export function keyboardLayout(width){
   const unit=Math.min(71,(width-32)/10),gap=5,left=width/2-unit*5;
   const keys=[];for(const [row,chars]of ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].entries())for(const [col,char]of [...chars].entries())keys.push({label:char,x:left+(10-chars.length)*unit/2+col*unit,y:83+row*53,w:unit-gap,h:43,pulse:0});
@@ -22,7 +24,7 @@ function segmentHit(x1,y1,x2,y2,b){
 export class OfficeGame{
   constructor(kind,width=960,random=Math.random){this.kind=kind;this.width=width;this.random=random;this.reset();}
   reset(){
-    Object.assign(this,{status:'ready',t:0,score:0,held:false,shake:0,charge:0,events:[],particles:[],waves:[],popups:[],toast:'',toastTimer:0,hearts:this.kind==='monkey'?5:3,inv:0,round:1,combo:0,comboTime:0,popped:0,balloons:[],bigCow:null,cowPopped:0,darts:[],spawn:.3,shot:0,aim:{x:this.width*.7,y:120},pointer:null,keyboardAim:true,bossPhase:'away',phaseClock:3,suspicion:0,fishProgress:0,slackSeconds:0,chomp:0,sheet:1,reload:0,cells:wrapLayout(this.width),wrapMode:this.wrapMode??'classic',popQueue:[],squeeze:0,duckBounce:0,duckCount:0,miniDucks:[],keys:keyboardLayout(this.width),fruitMode:this.fruitMode??'classic',fruits:[],cuts:[],sliceTrail:[],lastSlice:null,mergeBalls:[],mergeNext:0,mergeX:this.width/2,mergeDanger:0,melonCount:0,wheel:0,pins:[0,Math.PI],pinsLeft:6,pinShots:[],wheelDirection:1});
+    Object.assign(this,{status:'ready',t:0,score:0,held:false,shake:0,charge:0,events:[],particles:[],waves:[],popups:[],toast:'',toastTimer:0,hearts:this.kind==='monkey'?5:3,inv:0,round:1,combo:0,comboTime:0,popped:0,balloons:[],bigCow:null,cowPopped:0,darts:[],spawn:.3,shot:0,aim:{x:this.width*.7,y:120},pointer:null,keyboardAim:true,bossPhase:'away',phaseClock:3,suspicion:0,fishProgress:0,slackSeconds:0,chomp:0,sheet:1,reload:0,cells:wrapLayout(this.width),wrapMode:this.wrapMode??'classic',popQueue:[],squeeze:0,duckBounce:0,duckCount:0,miniDucks:[],keys:keyboardLayout(this.width),fruitMode:this.fruitMode??'classic',fruits:[],cuts:[],sliceTrail:[],lastSlice:null,mergeBalls:[],mergeNext:0,mergeAfter:this.kind==='merge'?Math.min(4,Math.floor(this.random()*5)):0,mergeClock:0,mergeCombo:0,mergeChainTime:0,mergeFlashes:[],mergeDirections:new Set(),mergePending:false,mergeX:this.width/2,mergeDanger:0,melonCount:0,wheel:0,pins:[0,Math.PI],pinsLeft:6,pinShots:[],wheelDirection:1});
   }
   start(){
     this.reset();this.status='running';
@@ -35,7 +37,7 @@ export class OfficeGame{
     if(this.kind==='monkey'){this.aim={x:Math.max(110,point.x),y:point.y};this.keyboardAim=false;}
     if(this.kind==='wrap'&&this.held)this.popWrap(point);
     if(this.kind==='fruit'&&this.held){if(this.lastSlice)this.slice(this.lastSlice,point);this.lastSlice=point;this.sliceTrail.push({...point,life:.2});}
-    if(this.kind==='merge'){const bounds=this.mergeBounds();this.mergeX=clamp(point.x,bounds.left+60,bounds.right-60);}
+    if(this.kind==='merge'){const bounds=this.mergeBounds();this.mergeX=clamp(point.x,bounds.left+MERGE_RADII[this.mergeNext],bounds.right-MERGE_RADII[this.mergeNext]);}
   }
   press(point){
     if(this.status!=='running')return;
@@ -47,10 +49,10 @@ export class OfficeGame{
     if(this.kind==='duck')this.squeeze=Math.max(.2,this.squeeze);
     if(this.kind==='keys'){this.tapKey(point);this.shot=.1;}
     if(this.kind==='fruit'){this.pointer=point??null;this.lastSlice=point??null;if(point)this.slice(point,point);else this.autoSlice();this.shot=.2;}
-    if(this.kind==='merge')this.dropFruit();
+    if(this.kind==='merge'){this.mergePending=!!point;if(!point)this.dropFruit();}
     if(this.kind==='pins'&&this.shot<=0&&this.pinsLeft>0){this.pinShots.push({y:330});this.shot=.2;}
   }
-  release(){if(this.kind==='duck'&&this.status==='running'&&this.held)this.releaseDuck();this.held=false;this.lastSlice=null;}
+  release(){if(this.kind==='merge'&&this.held&&this.mergePending){this.mergePending=false;this.dropFruit();}if(this.kind==='duck'&&this.status==='running'&&this.held)this.releaseDuck();this.held=false;this.lastSlice=null;}
   say(text){this.toast=text;this.toastTimer=1.6;}
   burst(x,y,color,count=12){
     for(let i=0;i<count;i++)this.particles.push({x,y,vx:(this.random()-.5)*330,vy:(this.random()-.8)*280,life:.4+this.random()*.45,size:3+this.random()*6,color});
@@ -213,29 +215,12 @@ export class OfficeGame{
     for(const p of this.sliceTrail)p.life-=dt;this.sliceTrail=this.sliceTrail.filter(p=>p.life>0).slice(-16);
     this.round=Math.floor(this.popped/20)+1;
   }
-  mergeBounds(){const size=Math.min(570,this.width-40);return {left:this.width/2-size/2,right:this.width/2+size/2,top:80,bottom:331};}
-  mergeWalls(y){const b=this.mergeBounds(),inset=34*clamp((y-b.top)/(b.bottom-b.top),0,1);return {left:b.left+inset,right:b.right-inset};}
-  dropFruit(){if(this.shot>0)return;const bounds=this.mergeBounds(),r=MERGE_RADII[this.mergeNext];this.mergeBalls.push({x:clamp(this.mergeX,bounds.left+r,bounds.right-r),y:85,r,level:this.mergeNext,vx:0,vy:0,age:0});this.mergeNext=Math.floor(this.random()*3);this.shot=.5;this.events.push('drop');}
-  merge(dt){
-    const bounds=this.mergeBounds(),sub=dt/4;
-    for(let step=0;step<4;step++){
-      for(const b of this.mergeBalls){b.age+=sub;b.vy+=650*sub;b.x+=b.vx*sub;b.y+=b.vy*sub;b.vx*=.993;
-        const wall=this.mergeWalls(b.y);if(b.x-b.r<wall.left){b.x=wall.left+b.r;b.vx=Math.abs(b.vx)*.3+5;}if(b.x+b.r>wall.right){b.x=wall.right-b.r;b.vx=-Math.abs(b.vx)*.3-5;}
-        if(b.y+b.r>bounds.bottom){b.y=bounds.bottom-b.r;b.vy=-Math.abs(b.vy)*.12;if(Math.abs(b.vy)<12)b.vy=0;}
-      }
-      const additions=[];
-      for(let i=0;i<this.mergeBalls.length;i++)for(let j=i+1;j<this.mergeBalls.length;j++){
-        const a=this.mergeBalls[i],b=this.mergeBalls[j];if(a.dead||b.dead)continue;
-        const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy)||.001,overlap=a.r+b.r-distance;if(overlap<=0)continue;
-        if(a.level===b.level&&a.level<6){a.dead=b.dead=true;const level=a.level+1;additions.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,r:MERGE_RADII[level],level,vx:(a.vx+b.vx)*.25,vy:Math.min(0,(a.vy+b.vy)*.25),age:0});this.score+=2**level*5;this.popped++;this.events.push('merge');this.burst(a.x,a.y,['#f99da5','#ffd15b','#9dd78a'][level%3],9);if(level===6){this.melonCount++;this.say('大西瓜！今天这瓜保熟。');this.score+=300;}continue;}
-        const nx=distance===.001?1:dx/distance,ny=dy/distance,m1=a.r*a.r,m2=b.r*b.r,total=m1+m2;
-        a.x-=nx*overlap*m2/total;a.y-=ny*overlap*m2/total;b.x+=nx*overlap*m1/total;b.y+=ny*overlap*m1/total;
-        const speed=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(speed<0){const impulse=-speed*1.15;a.vx-=impulse*nx*m2/total;a.vy-=impulse*ny*m2/total;b.vx+=impulse*nx*m1/total;b.vy+=impulse*ny*m1/total;}
-      }
-      this.mergeBalls=this.mergeBalls.filter(b=>!b.dead).concat(additions);for(const b of this.mergeBalls){const wall=this.mergeWalls(b.y);b.x=clamp(b.x,wall.left+b.r,wall.right-b.r);b.y=Math.min(b.y,bounds.bottom-b.r);}
-    }
-    const danger=this.mergeBalls.some(b=>b.age>1.1&&b.y-b.r<bounds.top+4);this.mergeDanger=danger?this.mergeDanger+dt:Math.max(0,this.mergeDanger-dt*2);if(this.mergeDanger>2)this.end();
-  }
+  mergeBounds(){return mergeBounds(this.width);}
+  mergeWalls(y){return mergeWalls(this.width,y);}
+  dropFruit(){dropMergeFruit(this);}
+  merge(dt){tickMerge(this,dt);}
+  keyDown(code){if(this.kind!=='merge'||!['ArrowLeft','ArrowRight','KeyA','KeyD','Space'].includes(code))return false;if(this.status==='running'){if(code==='Space'){if(!this.held){this.held=true;this.dropFruit();}}else this.mergeDirections.add(code);}return true;}
+  keyUp(code){this.mergeDirections?.delete(code);if(this.kind==='merge'&&code==='Space')this.release();}
   spinPins(dt){
     this.wheel+=dt*this.wheelDirection*(.8+Math.min(1,this.round*.1));
     for(const pin of this.pinShots){pin.y-=700*dt;if(pin.y>204||pin.done)continue;pin.done=true;

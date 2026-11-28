@@ -54,7 +54,7 @@ for(const item of GAMES){
 }
 function resize(){
   const r=canvas.getBoundingClientRect(),old=world;if(!r.width||!r.height)return;
-  world=Math.max(400,r.width/r.height*360);const dpr=Math.min(window.devicePixelRatio||1,2);
+  world=kind==='merge'?300:Math.max(400,r.width/r.height*360);const dpr=Math.min(window.devicePixelRatio||1,2);
   canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);game.width=world;
   if(old!==world&&(CRITTER_GAMES.includes(kind)||['brawl','scratch','mousetrap','guesswho','walkhuman','tiles2048','pizza','dino'].includes(kind)))game.resize(old,world);
   if(old!==world&&SILLY_GAMES.includes(kind))game.resize(old,world);
@@ -155,7 +155,7 @@ function start(){
   $('#overlay').hidden=true;$('#pause').hidden=false;canvas.focus({preventScroll:true});last=performance.now();scores();
   $('#screen').scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
-function pause(){if(game.status!=='running')return;game.status='paused';game.held=false;game.directions?.clear();game.charge=0;showOverlay('暂停','','继续');saveProgress();scores();}
+function pause(){if(game.status!=='running')return;game.status='paused';game.held=false;game.directions?.clear();game.mergeDirections?.clear();game.charge=0;showOverlay('暂停','','继续');saveProgress();scores();}
 $('#start').addEventListener('click',start);$('#pause').addEventListener('click',pause);
 $('#choose-game').addEventListener('click',()=>{if(document.body.dataset.standalone){location.href=new URL('./',document.baseURI).href;return;}pause();$('#game-shelf').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
 for(const button of document.querySelectorAll('.character'))button.addEventListener('click',()=>{character=Number(button.dataset.char);if(kind==='dino')game.character=character;for(const b of document.querySelectorAll('.character')){const on=b===button;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}canvas.focus({preventScroll:true});});
@@ -169,7 +169,7 @@ window.addEventListener('keydown',e=>{
   const playing=game.status==='running'&&document.activeElement===canvas&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.isComposing;
   if(playing&&soundOn)unlockSound();
   if(playing&&kind==='piano'&&e.code!=='Escape'&&(e.key.length===1||['Enter','Backspace','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))){e.preventDefault();if(!e.repeat)game.playKey(e.code);return;}
-  if(playing&&(['brawl','guesswho','walkhuman','tiles2048','dino'].includes(kind)||ANIMAL_GAMES.includes(kind))&&game.keyDown?.(e.code)){e.preventDefault();return;}
+  if(playing&&(['brawl','guesswho','walkhuman','tiles2048','dino','merge'].includes(kind)||ANIMAL_GAMES.includes(kind))&&game.keyDown?.(e.code)){e.preventDefault();return;}
 if(e.code==='Escape'&&!e.repeat){if(game.status==='running')pause();else if(game.status==='paused')start();return;}if(kind==='keys'&&game.status==='running'&&/^[a-z]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.isComposing&&document.activeElement===canvas){e.preventDefault();game.tapKey(null,e.key);return;}if(e.code==='KeyP'&&!e.repeat){if(game.status==='running')pause();else if(game.status==='paused')start();return;}if(!['Space','ArrowUp'].includes(e.code))return;if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();if(e.repeat||keyDown)return;keyDown=true;if(game.status==='running')game.press();else start();});
 window.addEventListener('keyup',e=>{game.keyUp?.(e.code);if(['Space','ArrowUp'].includes(e.code)){keyDown=false;game.release();}});
 window.addEventListener('blur',()=>{keyDown=false;pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('pagehide',saveProgress);

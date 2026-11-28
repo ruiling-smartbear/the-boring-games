@@ -76,7 +76,7 @@ ninja.fruits=[{x:200,y:180,r:28,bomb:true,vx:0,vy:0,angle:0,spin:0,entered:true}
 for(const mode of ['zen','storm']){const chill=new OfficeGame('fruit',400,()=>0);chill.fruitMode=mode;chill.start();step(chill,12);assert.equal(chill.hearts,3);assert.equal(chill.status,'running');assert.ok(chill.fruits.every(f=>!f.bomb));}
 
 for(const width of [400,960]){
-  const bowl=new OfficeGame('merge',width,()=>.5);bowl.start();bowl.mergeBalls=[{x:width/2-9,y:280,r:12,level:0,vx:0,vy:0,age:1},{x:width/2+9,y:280,r:12,level:0,vx:0,vy:0,age:1}];bowl.update(.016);assert.equal(bowl.mergeBalls.length,1);assert.equal(bowl.mergeBalls[0].level,1);assert.ok(bowl.score>0);step(bowl,2);assert.ok(bowl.mergeBalls[0].y+bowl.mergeBalls[0].r<=332);
+  const bowl=new OfficeGame('merge',width,()=>.5);bowl.start();bowl.mergeBalls=[{x:width/2-9,y:280,r:12,level:0,vx:0,vy:0,age:1},{x:width/2+9,y:280,r:12,level:0,vx:0,vy:0,age:1}];bowl.update(.016);assert.equal(bowl.mergeBalls.length,1);assert.equal(bowl.mergeBalls[0].level,1);assert.ok(bowl.score>0);step(bowl,2);assert.ok(bowl.mergeBalls[0].y+bowl.mergeBalls[0].r<=bowl.mergeBounds().bottom+.01);
   bowl.mergeBalls=[{x:width/2,y:75,r:55,level:6,vx:0,vy:0,age:4}];bowl.mergeDanger=1.99;bowl.update(.02);assert.equal(bowl.status,'over');
 }
 const wheel=new OfficeGame('pins',600,()=>.5);wheel.start();wheel.pins=[];wheel.pinsLeft=1;wheel.press();step(wheel,.25);assert.equal(wheel.round,2);assert.ok(wheel.score>=100);
@@ -315,3 +315,26 @@ for(const width of [400,960]){
 const kitchenEvents=['pizza-chalk','pizza-dough','pizza-bowl','pizza-tray','pizza-sprinkle-cheese','pizza-sprinkle-tomato','pizza-sprinkle-pepper','pizza-sprinkle-meat','pizza-blow','pizza-fire','pizza-bell','pizza-burn','race-count','race-start','race-checkpoint','race-finish','race-bump','kick'];
 const audioBefore={osc:audioLog.osc.length,noise:audioLog.noise.length};for(const event of kitchenEvents)sound(event,true);assert.ok(audioLog.osc.length>audioBefore.osc+10);assert.ok(audioLog.noise.length>audioBefore.noise+5);assert.ok(audioLog.osc.slice(audioBefore.osc).every(o=>Number.isFinite(o.started)&&o.stopped>o.started));const mutedCount=[audioLog.osc.length,audioLog.noise.length];for(const event of kitchenEvents)sound(event,false);assert.deepEqual([audioLog.osc.length,audioLog.noise.length],mutedCount);
 console.log('Passed: five selectable breeds, fair countdown, every AI dog completes the same course without teleporting, genuine finish order and breed stats, rest/pause/reselect; ingredient bowls/falling food/steam timing, kitchen and race audio with mute; alternating fists/kicks and smaller dinosaur collisions.');
+
+// Watermelon: the full progression, real contacts, input timing and stable piles.
+const {MERGE_RADII,MERGE_POINTS}=await import('./dist/merge-core.js');
+const fruitBall=(level,x,y,extra={})=>({level,x,y,r:MERGE_RADII[level],vx:0,vy:0,age:2,angle:0,omega:0,...extra});
+assert.equal(MERGE_RADII.length,11);
+for(const width of [300,400,960])for(let level=0;level<11;level++){
+ const g=new OfficeGame('merge',width,()=>.5);g.start();const r=MERGE_RADII[level];g.mergeBalls=[fruitBall(level,width/2-r+.1,260),fruitBall(level,width/2+r-.1,260)];g.update(.02);
+ assert.equal(g.mergeBalls.length,level===10?2:1);assert.equal(g.score,level===10?0:MERGE_POINTS[level+1]);assert.equal(g.melonCount,level===9?1:0);
+ if(level<10){assert.equal(g.mergeBalls[0].level,level+1);assert.equal(g.events.filter(e=>e==='merge').length,1);}
+}
+{
+ const g=new OfficeGame('merge',300,()=>.99);g.start();const preview=g.mergeAfter;g.press({x:40,y:50});assert.equal(g.mergeBalls.length,0);g.move({x:225,y:180});g.release();assert.equal(g.mergeBalls.length,1);assert.equal(g.mergeBalls[0].x,225);assert.equal(g.mergeNext,preview);g.release();g.press();g.release();assert.equal(g.mergeBalls.length,1);step(g,.5);g.keyDown('ArrowLeft');const aim=g.mergeX;step(g,.3);g.keyUp('ArrowLeft');assert.ok(g.mergeX<aim-30);g.keyDown('Space');g.keyDown('Space');g.keyUp('Space');assert.equal(g.mergeBalls.length,2);g.status='paused';const snapshot=JSON.stringify(g.mergeBalls);g.update(.05);g.press();g.release();assert.equal(JSON.stringify(g.mergeBalls),snapshot);g.start();assert.equal(g.mergeBalls.length,0);assert.equal(g.score,0);
+}
+{
+ const g=new OfficeGame('merge',300,()=>.5);g.start();g.mergeBalls=[fruitBall(0,142,300),fruitBall(0,157,300),fruitBall(0,142,315),fruitBall(0,157,315)];step(g,.3);assert.equal(g.mergeBalls.length,1);assert.equal(g.mergeBalls[0].level,2);assert.equal(g.score,5);assert.equal(g.mergeCombo,3);
+ const roll=new OfficeGame('merge',300,()=>.5);roll.start();roll.mergeBalls=[fruitBall(8,150,301),fruitBall(5,162,238)];step(roll,2);assert.ok(roll.mergeBalls[1].x>195);assert.ok(Math.abs(roll.mergeBalls[1].angle)>.3);for(const f of roll.mergeBalls){const wall=roll.mergeWalls(f.y);assert.ok(f.x-f.r>=wall.left-.1&&f.x+f.r<=wall.right+.1);assert.ok(f.y+f.r<=roll.mergeBounds().bottom+.01);}
+}
+{
+ function falling(dt){const g=new OfficeGame('merge',300,()=>.5);g.start();g.mergeBalls=[fruitBall(5,150,316),fruitBall(4,175,110,{age:0,vx:17})];for(let i=0;i<Math.round(2/dt);i++)g.update(dt);return g;}
+ const fast=falling(1/120),slow=falling(1/30);for(let i=0;i<2;i++){assert.ok(Math.abs(fast.mergeBalls[i].x-slow.mergeBalls[i].x)<.2);assert.ok(Math.abs(fast.mergeBalls[i].y-slow.mergeBalls[i].y)<.2);}
+ const g=new OfficeGame('merge',300,()=>.5);g.start();g.mergeBalls=[fruitBall(10,150,288),fruitBall(9,150,191),fruitBall(8,150,106),fruitBall(7,150,33)];step(g,3.5);assert.equal(g.status,'over');const score=g.score;g.press();g.release();step(g,.5);assert.equal(g.score,score);
+}
+console.log('Passed: 11-fruit progression, maximum watermelon, single awards and chain reactions, queued preview and drag release, keyboard aiming, rolling/rotation, container contacts, frame-rate consistency, overflow, pause and restart.');
