@@ -1,4 +1,6 @@
 export const GAMES=[
+  {id:'bearwash',name:'洗熊小澡堂',tag:'黑熊洗到北极熊',art:'art/moyu-bear-wash-icon.svg',icon:'🐻',color:'#bcdcc9',description:'黑熊洗一洗，洗成熊猫。再洗一洗，北极熊都出来了。',intro:'这只熊，到底有多脏？',controls:'按住拖动搓洗 · 按住空格自动刷',hint:'先刷白脸蛋和肚皮，再洗掉熊猫的黑眼圈、耳朵和爪子。洗出北极熊后，还能换一只接着洗。',end:'继续洗。'},
+  {id:'sandapao',name:'三大炮小摊',tag:'当！当！当！',art:'art/moyu-sandapao-icon.svg',icon:'🥣',color:'#f0d597',description:'甩糯米团、震响铜碟、滚黄豆粉，再淋一勺红糖。你的小摊开张了。',intro:'今天你来甩三大炮。',controls:'点击 / 空格甩团 · 三颗到齐，再按住淋糖',hint:'短按甩团，长按蓄力更响。三颗裹粉进碗后，按住淋红糖。木台弹团、铜碟三响都看得见。没有失败，想甩多少碗都行。',end:'接着出摊。'},
   {id:'capybara',name:'卡皮巴拉叠叠乐',tag:'情绪稳定地叠',icon:'🦫',color:'#c5dace',unit:'只',description:'卡皮巴拉从头顶路过。点一下，落座。歪了也先保持淡定。',intro:'能叠几只，算你本事。',controls:'点击 / 空格落下一只卡皮巴拉',hint:'对齐落下最稳，偏得太多会集体下水。叠高后镜头向上走，最高纪录按只数算。',end:'全员下水泡澡了。再搭个澡堂？'},
   {id:'pouch',name:'袋鼠袋里有啥',tag:'纯蒙没有技巧',icon:'🦘',color:'#eac78a',description:'它的口袋装着拖鞋、月亮，甚至另一只袋鼠。选一个，蒙。',intro:'猜猜袋里藏着啥？',controls:'点击三个选项 / 数字 1、2、3 · 空格选高亮项',hint:'每轮三个候选，结果独立随机，完全没有技巧和保底。揭晓后点一下再猜。',end:'继续掏。'},
   {id:'alpaca',name:'羊驼一口班味',tag:'吹过头会炸毛',icon:'🦙',color:'#ccdfb7',description:'羊驼把班味吹成泡泡。吹大一点，再一口送走。',intro:'这口气，憋了一整天。',controls:'按住吹泡泡 · 松口发射 · 移动瞄准',hint:'大泡泡能一口撞散一片烦恼。别一直吹，不然羊驼会给自己烫个头。',end:'接着吹。'},

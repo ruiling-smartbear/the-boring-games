@@ -81,9 +81,9 @@ for(const width of [400,960]){
 }
 const wheel=new OfficeGame('pins',600,()=>.5);wheel.start();wheel.pins=[];wheel.pinsLeft=1;wheel.press();step(wheel,.25);assert.equal(wheel.round,2);assert.ok(wheel.score>=100);
 const collisionWheel=new OfficeGame('pins',600,()=>.5);collisionWheel.start();collisionWheel.pins=[Math.PI/2-.165];collisionWheel.press();step(collisionWheel,.2);assert.equal(collisionWheel.hearts,2);assert.equal(collisionWheel.pinsLeft,6);assert.equal(collisionWheel.round,1);
-assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,27);
+assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,29);
 for(const path of Object.values(ART))if(path)assert.ok(existsSync(new URL('dist/'+path,import.meta.url)),path);
-console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 27 distinct games and all artwork paths.');
+console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 29 distinct games and all artwork paths.');
 
 // New toys: test meaningful input/results, restart and paused state at both widths.
 const {TactileGame,TACTILE_GAMES,hippoMouth}=await import('./dist/tactile-core.js');
@@ -130,7 +130,7 @@ for(const width of [400,960]){
   for(const kind of ANIMAL_GAMES){const g=new AnimalGame(kind,width,()=>.5);g.start();g.press();step(g,.2);g.release();g.status='paused';const snapshot=JSON.stringify(g);step(g,3);assert.equal(JSON.stringify(g),snapshot);g.resize(width,width===400?960:400);assert.ok(Number.isFinite(g.width));g.start();assert.equal(g.score,kind==='capybara'?1:0);assert.equal(g.status,'running');}
 }
 const balanced=[{x:0,w:100},{x:20,w:100},{x:60,w:100}];assert.equal(stableTower(balanced),true);assert.equal(stableTower([...balanced,{x:80,w:100}]),false);
-console.log('Passed: independent random pouch outcomes for every guess, 16-cap tower/camera, cumulative center of mass, collapse/restart, bubble hits/overblow, seal timing/decoys, hamster storage/flight, animal pause/resize and 27-game regression.');
+console.log('Passed: independent random pouch outcomes for every guess, 16-cap tower/camera, cumulative center of mass, collapse/restart, bubble hits/overblow, seal timing/decoys, hamster storage/flight, animal pause/resize and 29-game regression.');
 
 // Rotten fish must end the run immediately; leaving it to the seal is safe.
 for(const width of [400,960]){
@@ -144,3 +144,25 @@ for(const width of [400,960]){
   const avoid=new AnimalGame('seal',width,()=>.1);avoid.start();step(avoid,1.9);assert.equal(avoid.status,'running');assert.equal(avoid.sealState,'stolen');assert.equal(avoid.avoided,1);assert.equal(avoid.caught,0);assert.equal(avoid.score,0);step(avoid,1.8);assert.equal(avoid.status,'running');assert.ok(avoid.round>1);
 }
 console.log('Passed: random fresh/rotten/sock plates, instant rotten-fish game over, preserved record, no post-game input/scoring, safe avoidance and clean restart at both widths.');
+
+const {PlayhouseGame,PLAYHOUSE_GAMES,bearFrame,bearPartAt}=await import('./dist/playhouse-core.js');
+for(const width of [400,960]){
+  const f=bearFrame(width),wash=new PlayhouseGame('bearwash',width,()=>.5);wash.start();assert.equal(wash.bearStage,0);assert.equal(bearPartAt(-200,100),null);
+  wash.press({x:0,y:0});step(wash,2);wash.release();assert.equal(wash.score,0);assert.equal(wash.bearClean,0);
+  wash.press({x:f.x,y:f.y+165*f.scale});step(wash,4);wash.release();assert.ok(wash.bearClean>0);assert.ok(wash.bearClean<wash.bearRequired*.5);const localScore=wash.score;
+  wash.move({x:f.x,y:f.y+40*f.scale});assert.equal(wash.score,localScore);assert.ok(wash.foam.length<=70);
+  // A fast continuous stroke must wash the path between pointer samples too.
+  wash.newBear();wash.press({x:f.x-55*f.scale,y:f.y+163*f.scale});wash.move({x:f.x+55*f.scale,y:f.y+163*f.scale});wash.release();assert.ok(wash.bearCells.some(c=>Math.abs(c.x)<5&&Math.abs(c.y-163)<5&&c.p>0));
+  wash.newBear();wash.press();let pandaSeen=false;for(let i=0;i<24*60;i++){wash.update(1/60);if(wash.bearStage===1){pandaSeen=true;assert.ok(wash.bearCells.filter(c=>!c.black).every(c=>c.p===0));}}
+  wash.release();assert.ok(pandaSeen);assert.equal(wash.bearStage,2);assert.equal(wash.bearsWashed,1);assert.equal(wash.status,'running');const finishedScore=wash.score;wash.press();step(wash,3);wash.release();assert.equal(wash.score,finishedScore);assert.equal(wash.bearsWashed,1);wash.newBear();assert.equal(wash.bearStage,0);assert.equal(wash.bearClean,0);assert.equal(wash.score,finishedScore);assert.equal(wash.bearsWashed,1);
+  const snack=new PlayhouseGame('sandapao',width,()=>.5);snack.start();snack.release();assert.equal(snack.totalThrows,0);
+  for(let i=0;i<3;i++){snack.press();snack.release();}snack.press();snack.release();assert.equal(snack.batchCount,3);assert.equal(snack.doughs.length,3);
+  const sounds=[];for(let i=0;i<3*60;i++){snack.update(1/60);for(const event of snack.events)if(event.startsWith('gong'))sounds.push({event,t:snack.t});snack.events.length=0;}
+  assert.deepEqual(sounds.map(s=>s.event),['gong1','gong2','gong3']);assert.ok(sounds[1].t-sounds[0].t>.15);assert.ok(sounds[2].t-sounds[1].t>.15);assert.equal(snack.gongHits,3);assert.equal(snack.readyCount,3);assert.ok(snack.doughs.every(b=>b.coated&&b.phase==='done'));assert.equal(snack.snackState,'syrup');assert.equal(snack.bowls,0);const unpoured=snack.syrupTimer;step(snack,1);assert.equal(snack.syrupTimer,unpoured);
+  snack.press();step(snack,.3);snack.release();assert.ok(snack.syrupTimer>0&&snack.syrupTimer<unpoured);const partial=snack.syrupTimer;step(snack,1);assert.equal(snack.syrupTimer,partial);snack.press();step(snack,.7);snack.release();assert.equal(snack.bowls,1);assert.equal(snack.score,150);assert.equal(snack.snackState,'served');step(snack,2.2);assert.equal(snack.snackState,'served');assert.equal(snack.batchCount,3);assert.equal(snack.bowls,1);assert.equal(snack.score,150);
+  snack.press();step(snack,1.2);snack.release();assert.ok(snack.doughs[0].power>.9);step(snack,.6);assert.ok(snack.events.includes('thud'));assert.equal(snack.totalThrows,4);
+  for(const kind of PLAYHOUSE_GAMES){const g=new PlayhouseGame(kind,width,()=>.5);g.start();g.press();step(g,.1);g.release();g.status='paused';const snapshot=JSON.stringify(g);step(g,2);assert.equal(JSON.stringify(g),snapshot);g.resize(width,width===400?960:400);g.start();assert.equal(g.score,0);assert.equal(g.status,'running');}
+}
+console.log('Passed: local/continuous bear washing, black→panda→polar progression, keyboard completion, no completed-bear score farming, new bears, three distinct timed gongs, flour coating, manual pauseable syrup, single bowl awards, stronger throws, playhouse pause/restart and all 29 games.');
+
+assert.equal(typeof (await import('./dist/playhouse-view.js')).drawPlayhouse,'function');

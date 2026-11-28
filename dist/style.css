@@ -15,3 +15,6 @@
 .official-track{padding:12px 16px;border-left:3px solid #d3ae54;background:#f4efdc}.official-track a{display:inline-block;border-bottom:1px solid currentColor;font-size:14px;font-weight:700;margin-bottom:8px}
 
 .capybara canvas,.pouch canvas,.seal canvas{cursor:pointer}.alpaca canvas,.hamster canvas{cursor:grab}.alpaca canvas:active,.hamster canvas:active{cursor:grabbing}
+
+.bearwash canvas{cursor:grab}.bearwash canvas:active{cursor:grabbing}.sandapao canvas{cursor:pointer}.bear-care{gap:9px}.bear-care>span{padding:6px 11px;border:1px dashed #789e9c;color:#5d746e;background:#f7edcf;margin:0;transform:rotate(-2deg)}.bear-care>span.current{background:#b7ddc9;border:1px solid #1756B8;color:#1756B8;font-weight:800;box-shadow:2px 2px 0 #638c7940}.bear-care i{font-size:12px;font-style:normal;color:#7c8670}.bear-care button{margin-left:8px}.bear-care button:disabled{opacity:.45;cursor:default}.screen.bearwash,.screen.sandapao{border-color:#536656;border-radius:7px 11px 9px 5px}.bearwash .level,.sandapao .level{background:#fff3cddd;border-radius:3px;border-color:#9e936b;transform:rotate(-1deg);color:#1756B8}
+@media(max-width:650px){.bear-care>span{flex-basis:auto;font-size:12px;padding:5px 8px;margin:0}.bear-care i{font-size:10px}.bear-care{gap:6px}.bear-care button{margin-left:0}}
