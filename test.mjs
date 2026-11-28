@@ -81,7 +81,7 @@ for(const width of [400,960]){
 }
 const wheel=new OfficeGame('pins',600,()=>.5);wheel.start();wheel.pins=[];wheel.pinsLeft=1;wheel.press();step(wheel,.25);assert.equal(wheel.round,2);assert.ok(wheel.score>=100);
 const collisionWheel=new OfficeGame('pins',600,()=>.5);collisionWheel.start();collisionWheel.pins=[Math.PI/2-.165];collisionWheel.press();step(collisionWheel,.2);assert.equal(collisionWheel.hearts,2);assert.equal(collisionWheel.pinsLeft,6);assert.equal(collisionWheel.round,1);
-assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,42);
+assert.equal(GAMES.length,new Set(GAMES.map(g=>g.id)).size);assert.equal(GAMES.length,45);
 for(const path of Object.values(ART))if(path)assert.ok(existsSync(new URL('dist/'+path,import.meta.url)),path);
 console.log('Passed: wrap chain/row modes, duck squeeze/audio events, keyboard spring keys, fruit swipes/bombs/zen, merge physics/overflow, pin rounds, 40 distinct games and all artwork paths.');
 
@@ -278,7 +278,7 @@ for(const width of [400,960]){
  const big=new OfficeGame('brag',width,()=>.5);big.start();big.bigCow={r:80,hp:5,max:5};for(let i=0;i<5;i++){big.popBoast();step(big,.15);}assert.equal(big.bigCow,null);assert.equal(big.cowPopped,1);assert.ok(big.score>=250);
 }
 for(const entry of GAMES)if(entry.art)assert.ok(existsSync(new URL('dist/'+entry.art,import.meta.url)),entry.art);
-assert.equal(GAMES.length,42);assert.ok(!GAMES.some(g=>['fox','octopus','pins'].includes(g.id)));
+assert.equal(GAMES.length,45);assert.ok(!GAMES.some(g=>['fox','octopus','pins'].includes(g.id)));
 console.log('Passed: 40 games; three dinosaur powers/buffering/boss win, outdoor dog route/stamina/timer, 2048 merge/undo/loss, shaped pizza/toppings/heat/serving, persistent learned skills, all six boss attack telegraphs, 15-round pouch settlement and giant-cow payoff.');
 for(const id of ['brag','merge','duck','shark','dino'])assert.equal(GAMES.find(g=>g.id===id).art,`art/moyu-${id}-icon.svg`);
 for(const width of [400,960]){
@@ -372,3 +372,13 @@ assert.ok(HOTPOT_ITEMS.some(p=>p.kind==='prize'));
 }
 for(const event of ['pot-bid','pot-hammer','pot-open','pot-simmer','pot-scoop','pot-bowl','pot-junk']){const count=audioLog.osc.length+audioLog.noise.length;sound(event,true);assert.ok(audioLog.osc.length+audioLog.noise.length>count);const muted=audioLog.osc.length+audioLog.noise.length;sound(event,false);assert.equal(audioLog.osc.length+audioLog.noise.length,muted);}
 console.log('Passed: 42 games; locked mystery contents and independent misleading clues, real finite bid budgets, single payments, eight-round settlement, cooking timing, junk/prize reveals, NPC spending, pause/restart; quiet unpitched scratch noise only on fresh movement, no stationary or out-of-bounds drawing/sound, mute and hotpot audio.');
+
+const {DeskToyGame,DESK_GAMES,iceBounds}=await import('./dist/desk-toys-core.js');
+for(const width of [400,960]){
+ const corn=new DeskToyGame('corn',width,()=>.5);corn.start();assert.ok(corn.cells.length>=60);const kernel=corn.cells[0];corn.press(kernel);corn.release();assert.equal(corn.score,1);corn.press(kernel);corn.release();assert.equal(corn.score,1);assert.equal(corn.bits.length,1);step(corn,1.2);assert.equal(corn.collected,1);assert.ok(corn.bits[0].landed);for(const c of corn.cells)corn.hit(c);const count=corn.score;assert.equal(count,corn.cells.length);step(corn,1);assert.equal(corn.sheet,2);assert.ok(corn.cells.every(c=>!c.popped));assert.equal(corn.score,count);assert.equal(corn.held,false);
+ const ice=new DeskToyGame('thinice',width,()=>.5);ice.start();assert.equal(ice.cells.length,24);const b=iceBounds(width);for(const c of ice.cells){assert.ok(c.poly.length>=3);assert.ok(c.poly.every(p=>p.x>=b.x-.01&&p.x<=b.x+b.w+.01&&p.y>=b.y-.01&&p.y<=b.y+b.h+.01));}const tile=ice.cells[5];ice.press(tile);ice.release();assert.equal(ice.score,1);assert.equal(tile.stage,2);assert.ok(ice.cells.some(c=>c.stage===1));ice.hit(tile);assert.equal(ice.score,1);for(const c of ice.cells)ice.hit(c);assert.equal(ice.score,24);step(ice,1);assert.equal(ice.sheet,2);assert.equal(ice.cells.filter(c=>c.stage===2).length,0);
+ const pen=new DeskToyGame('pens',width,()=>.5);pen.start();const p=pen.cells[0];pen.press({x:p.x,y:130});pen.release();assert.equal(p.out,true);assert.equal(pen.score,1);step(pen,.14);pen.press({x:p.x,y:130});pen.release();assert.equal(p.out,false);assert.equal(pen.score,2);pen.keyDown('Space');step(pen,1);pen.keyUp('Space');assert.ok(pen.score>5);const colors=pen.cells.map(p=>p.color);pen.next();assert.notDeepEqual(pen.cells.map(p=>p.color),colors);
+ for(const kind of DESK_GAMES){const g=new DeskToyGame(kind,width,()=>.5);g.start();g.press();step(g,.2);g.release();const score=g.score;g.status='paused';const snapshot=JSON.stringify(g);step(g,2);assert.equal(g.next(),false);g.press();assert.equal(JSON.stringify(g),snapshot);g.resize(width,width===400?960:400);assert.equal(g.score,score);assert.ok(g.cells.every(c=>Number.isFinite(c.x)&&Number.isFinite(c.y)));g.start();assert.equal(g.score,0);assert.equal(g.sheet,1);}
+}
+for(const event of ['desk-corn','desk-ice','desk-pen-down','desk-pen-up','desk-refill']){const before=audioLog.noise.length+audioLog.osc.length;sound(event,true);assert.ok(audioLog.noise.length+audioLog.osc.length>before);const muted=audioLog.noise.length+audioLog.osc.length;sound(event,false);assert.equal(audioLog.noise.length+audioLog.osc.length,muted);}
+console.log('Passed: 45 games; corn detachment/ballistic collection, no duplicate kernels, ice polygon hits and crack propagation, independent pen toggles/springs, held keyboard play, automatic fresh sheets, persistent scores, resize/pause/restart and quiet sounds with mute.');

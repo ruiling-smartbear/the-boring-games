@@ -1,4 +1,7 @@
 export const GAMES=[
+  {id:'corn',name:'掰玉米粒',tag:'一粒一粒',art:'art/moyu-corn-icon.svg',icon:'🌽',color:'#e0cc8f',description:'',intro:'掰玉米粒',controls:'按住 / 划过掰玉米 · 空格连续掰',hint:'玉米粒会弹进小碗，掰完自动换一根。也可以随时换玉米。',end:'再掰。'},
+  {id:'thinice',name:'踩碎薄冰',tag:'咔嚓一整块',art:'art/moyu-thinice-icon.svg',icon:'🧊',color:'#b9d5d2',description:'',intro:'踩碎薄冰',controls:'点按 / 划过踩冰 · 空格连续踩',hint:'每一片冰都能敲碎，裂纹会蔓延到旁边。全部碎掉后换新冰。',end:'再踩。'},
+  {id:'pens',name:'按圆珠笔',tag:'咔哒咔哒',art:'art/moyu-pens-icon.svg',icon:'🖊️',color:'#cfb8a7',description:'',intro:'按圆珠笔',controls:'按住 / 划过按笔 · 空格轮流按',hint:'每支笔都有独立的弹簧、笔尖和颜色，按下伸出，再按收回。可以换一把新颜色。',end:'再按。'},
   {id:'hotpot',name:'竞价吃火锅',tag:'掀盖才知道',art:'art/moyu-hotpot-icon.svg',icon:'🍲',color:'#d7b98d',description:'',intro:'竞价吃火锅',controls:'盲拍加价 · 掀盖涮菜 · 捞起来',hint:'八盘盲拍，每人88锅币。提示词也可能瞎说，开盖前谁也不知道是什么。加价不能超过余额；拍中的食物在绿区捞，破烂可以丢掉。空格加2或捞起，1/2/3分别加2/5/10，X不跟或丢掉。',end:'火锅散场。'},
   {id:'tanghulu',name:'万物糖葫芦',tag:'什么都能串',art:'art/moyu-tanghulu-icon.svg',icon:'🍡',color:'#e7bd9c',description:'',intro:'万物糖葫芦',controls:'选材料串串 · 熬糖 · 转串裹糖 · 扇凉',hint:'每根最多七件。换一盘选玩具和卡带，也可输入自带材料。糖熬到绿色区关火，按住转串裹匀，再扇凉装袋。空格操作、回车下一步、N 换盘、退格撤一颗。',end:'再串一根。'},
   {id:'walkhuman',name:'遛狗',tag:'四狗拉人比赛',art:'art/moyu-dog-icon.svg',icon:'🐕',color:'#bed3b4',description:'',intro:'遛狗',controls:'选犬种上场 · WASD / 拖动 · 空格冲刺',hint:'柴犬均衡、柯基省体力、哈士奇冲得快但费劲、贵宾稳、腊肠长身短腿。四只狗各拉一位人，按小地图顺序打卡四处。长椅附近停下恢复体力，绕开水坑。所有对手实际寻路和跑完全程，按到达先后排名。',end:'遛完了。'},

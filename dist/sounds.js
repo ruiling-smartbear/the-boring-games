@@ -6,7 +6,7 @@ export function audioContext(){return context;}
 export function sound(event,enabled){
   if(!enabled||!context||context.state!=='running')return;
   if(event==='scratch-drag'){scratchSound();return;}
-  if(event.startsWith('pizza-')||event.startsWith('candy-')||event.startsWith('pot-')||event==='race-finish'){kitchenSound(event);return;}
+  if(event.startsWith('pizza-')||event.startsWith('candy-')||event.startsWith('pot-')||event.startsWith('desk-')||event==='race-finish'){kitchenSound(event);return;}
   const notes={kick:[82,38,.16],'race-count':[392,392,.07],'race-start':[523,1046,.18],'race-checkpoint':[659,1175,.14],'race-bump':[140,95,.07],fart:[105,32,.33],rattle:[210,155,.12],bubble:[370,160,.17],nibble:[820,480,.045],boing:[130,420,.24],splash:[250,70,.19],chime:[660,1320,.18],squish:[140,70,.14],stretch:[180,340,.12],pluck:[440,260,.12],grain:[800,500,.04],brush:[310,180,.09],thud:[120,45,.14],magic:[330,660,.17],bonk:[160,75,.1],pop:[590,75,.07],key:[240,90,.035],slice:[880,170,.08],quack:[510,160,.22],merge:[260,720,.15],drop:[190,110,.07],shot:[670,330,.045],eat:[290,560,.11],hurt:[160,65,.16],warning:[520,430,.12],blast:[95,35,.21],sheet:[350,880,.18],jump:[230,430,.08],flap:[310,450,.055],point:[580,780,.045]};
   if(/^gong[123]$/.test(event)){
     try{
@@ -39,6 +39,11 @@ function kitchenSound(event){
   if(event==='pizza-chalk'){noise(.055,.028,2400,'highpass');return;}
   if(event==='pizza-sprinkle-cheese'){tone(1100,650,.045,.016);noise(.045,.032,1800,'highpass');return;}
   if(event==='pizza-sprinkle-tomato'){tone(240,95,.095,.045);noise(.055,.028,700);return;}
+  if(event==='desk-corn'){noise(.045,.03,1400);tone(145,105,.045,.014,'sine');return;}
+  if(event==='desk-ice'){noise(.085,.032,2700,'highpass');tone(920,760,.09,.009,'sine');return;}
+  if(event==='desk-pen-down'){noise(.035,.027,1900);tone(310,270,.035,.013,'sine');return;}
+  if(event==='desk-pen-up'){noise(.05,.024,1500);tone(220,180,.045,.015,'sine');return;}
+  if(event==='desk-refill'){noise(.13,.025,1700,'highpass');return;}
   if(event==='pot-bid'){tone(210,170,.06,.035,'sine');noise(.035,.025,1200);return;}
   if(event==='pot-hammer'){tone(95,55,.15,.06,'sine');noise(.075,.05,1400);return;}
   if(event==='pot-open'){noise(.16,.025,1900,'highpass');return;}
