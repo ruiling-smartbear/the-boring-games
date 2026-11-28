@@ -8,7 +8,7 @@ export function mergeWalls(width,y){const b=mergeBounds(width),inset=6*clamp((y-
 export function dropMergeFruit(g){
  if(g.status!=='running'||g.shot>0)return false;
  const r=MERGE_RADII[g.mergeNext],wall=g.mergeWalls(42);
- g.mergeBalls.push({x:clamp(g.mergeX,wall.left+r,wall.right-r),y:42,r,level:g.mergeNext,vx:0,vy:12,age:0,angle:0,omega:0,bump:0,born:0});
+ g.mergeBalls.push({x:clamp(g.mergeX,wall.left+r,wall.right-r),y:42,r,level:g.mergeNext,vx:(g.random()-.5)*4,vy:12,age:0,angle:0,omega:0,bump:0,born:0});
  g.mergeNext=g.mergeAfter;g.mergeAfter=Math.min(4,Math.floor(g.random()*5));g.shot=.42;g.events.push('drop');return true;
 }
 function confine(g,b){
