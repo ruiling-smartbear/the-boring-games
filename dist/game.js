@@ -1,3 +1,4 @@
+import {PIANO_CATS,pianoCat,drawPianoCat} from './piano-cats.js';
 import {QuietToyGame,QUIET_GAMES} from './quiet-toys-core.js';
 import {drawQuietToy} from './quiet-toys-view.js';
 import {sortedGames,SHELF_SORTS} from './catalog-order.js';
@@ -50,7 +51,7 @@ const quietPolicy=3;
 let soundOn=read('boring-audio-policy',0)===quietPolicy&&read('boring-sound',false)===true;
 if(read('boring-audio-policy',0)!==quietPolicy){persist('boring-sound',false);persist('boring-audio-policy',quietPolicy);}
 let dogSelection=read('boring-dog-breed','shiba');if(!DOG_BREEDS.some(b=>b.id===dogSelection))dogSelection='shiba';
-let pianoMode='free';let streetXP=Math.max(0,Number(read('boring-street-xp',0))||0);
+let pianoMode='free';let selectedCat=pianoCat(read('boring-piano-cat','ginger')).id;let streetXP=Math.max(0,Number(read('boring-street-xp',0))||0);
 let wrapColor=read('boring-wrap-color','blue');if(!WRAP_COLORS.some(c=>c.id===wrapColor))wrapColor='blue';
 let wrapMode=read('boring-wrap-mode','classic'),fruitMode=read('boring-fruit-mode','classic');
 if(!['classic','chain','row'].includes(wrapMode))wrapMode='classic';if(!['classic','zen','storm'].includes(fruitMode))fruitMode='classic';
@@ -84,7 +85,7 @@ function saveProgress(){if(kind==='brawl'){streetXP=Math.max(streetXP,game.exper
 function showOverlay(title,copy,label){$('#overlay-title').textContent=title;$('#overlay-copy').textContent=copy;$('#start').textContent=label;$('#overlay').hidden=false;$('#pause').hidden=true;}
 function select(next){
   candyTrayKey='';
-  kind=getGame(next)?next:'slack';const d=getGame(kind);game=QUIET_GAMES.includes(kind)?new QuietToyGame(kind,world):DESK_GAMES.includes(kind)?new DeskToyGame(kind,world):kind==='hotpot'?new HotpotGame(kind,world):kind==='tanghulu'?new TanghuluGame(kind,world):kind==='walkhuman'?new DogGame(kind,world):kind==='tiles2048'?new TilesGame(kind,world):kind==='pizza'?new PizzaGame(kind,world):kind==='dino'?new DinoGame(kind,world):kind==='guesswho'?new GuessGame(kind,world):kind==='mousetrap'?new MouseGame(kind,world):kind==='brawl'?new StreetGame(kind,world):kind==='scratch'?new ScratchGame(kind,world):CRITTER_GAMES.includes(kind)?new CritterGame(kind,world):SILLY_GAMES.includes(kind)?new SillyGame(kind,world):PLAYHOUSE_GAMES.includes(kind)?new PlayhouseGame(kind,world):ANIMAL_GAMES.includes(kind)?new AnimalGame(kind,world):OFFICE_GAMES.includes(kind)?new OfficeGame(kind,world):TACTILE_GAMES.includes(kind)?new TactileGame(kind,world):new Game(kind,world);if(kind==='walkhuman')game.chooseBreed(dogSelection);if(kind==='dino')game.character=character;if(kind==='brawl'){game.experience=streetXP;game.learned=Object.keys(STREET_SKILLS).filter(id=>streetXP>=STREET_SKILLS[id].need);}game.wrapMode=wrapMode;game.wrapColor=wrapColor;game.fruitMode=fruitMode;savedOver=false;
+  kind=getGame(next)?next:'slack';const d=getGame(kind);game=QUIET_GAMES.includes(kind)?new QuietToyGame(kind,world):DESK_GAMES.includes(kind)?new DeskToyGame(kind,world):kind==='hotpot'?new HotpotGame(kind,world):kind==='tanghulu'?new TanghuluGame(kind,world):kind==='walkhuman'?new DogGame(kind,world):kind==='tiles2048'?new TilesGame(kind,world):kind==='pizza'?new PizzaGame(kind,world):kind==='dino'?new DinoGame(kind,world):kind==='guesswho'?new GuessGame(kind,world):kind==='mousetrap'?new MouseGame(kind,world):kind==='brawl'?new StreetGame(kind,world):kind==='scratch'?new ScratchGame(kind,world):CRITTER_GAMES.includes(kind)?new CritterGame(kind,world):SILLY_GAMES.includes(kind)?new SillyGame(kind,world):PLAYHOUSE_GAMES.includes(kind)?new PlayhouseGame(kind,world):ANIMAL_GAMES.includes(kind)?new AnimalGame(kind,world):OFFICE_GAMES.includes(kind)?new OfficeGame(kind,world):TACTILE_GAMES.includes(kind)?new TactileGame(kind,world):new Game(kind,world);if(kind==='walkhuman')game.chooseBreed(dogSelection);if(kind==='dino')game.character=character;if(kind==='brawl'){game.experience=streetXP;game.learned=Object.keys(STREET_SKILLS).filter(id=>streetXP>=STREET_SKILLS[id].need);}game.wrapMode=wrapMode;game.wrapColor=wrapColor;game.fruitMode=fruitMode;game.pianoCat=selectedCat;savedOver=false;
   $('#game-title').textContent=d.name;$('#game-avatar').src=d.art??ART[{slack:'office-worker',brag:'bragging-boss',monkey:'monkey',duck:'squeeze-duck',shark:'shark',bird:'bird',dino:'dino-trex',fruit:'fruit-watermelon',merge:'fruit-watermelon'}[kind]]??'art/moyu-hippo-icon.svg';$('#game-desc').textContent=d.description;$('#game-kicker').textContent=d.tag;$('#controls').textContent=d.controls;$('#hint').textContent=d.hint;
   $('#screen').className='screen '+kind;$('#dino-options').hidden=kind!=='dino';$('#pause-key').textContent=['keys','piano'].includes(kind)?'Esc':'P';$('#lives').hidden=!d.lives;$('#announcement').textContent='';canvas.setAttribute('aria-label',d.name+'，'+d.controls);
   const artKeys={sunflower:['moyu-pocket-room'],edamame:['moyu-pocket-room'],threehairs:['moyu-pocket-room'],peeltape:['moyu-pocket-room'],corn:['moyu-pocket-room'],thinice:['moyu-pocket-room'],pens:['moyu-pocket-room'],hotpot:['moyu-snack-stall'],tanghulu:['moyu-snack-stall'],walkhuman:['moyu-pocket-room'],tiles2048:['moyu-pocket-room'],pizza:['moyu-snack-stall'],dino:['moyu-pocket-room'],guesswho:['moyu-pocket-room'],mousetrap:['moyu-pocket-room'],beaver:['moyu-hippo-pond'],penguin:['moyu-hippo-pond'],fox:['moyu-pocket-room'],octopus:['moyu-hippo-pond'],koi:['moyu-hippo-pond'],brawl:['moyu-pocket-room'],slime:['moyu-bear-bathroom'],mochi:['moyu-snack-stall'],alpaca:['moyu-pocket-room'],hippo:['moyu-hippo-pond'],croc:['moyu-hippo-pond'],piano:['moyu-music-room'],pouch:['moyu-pocket-room'],wrap:['moyu-pocket-room'],pigblanket:['moyu-pocket-room'],giraffehat:['moyu-pocket-room'],pigeon:['moyu-pocket-room'],bearwash:['moyu-bear-bathroom'],sandapao:['moyu-snack-stall'],slack:['office-worker','bragging-boss','office-break'],brag:['moyu-snack-stall'],monkey:['monkey','monkey-jungle'],duck:['moyu-bear-bathroom'],fruit:['fruit-watermelon','fruit-orange','fruit-strawberry','fruit-kitchen'],merge:['moyu-snack-stall'],pins:['bragging-boss','boss-stage'],shark:[]};
@@ -104,7 +105,8 @@ function updateModes(){
   $('#bear-care').hidden=kind!=='bearwash'||game.bearStage!==2;
   $('#hippo-modes').hidden=kind!=='hippo';
   for(const b of document.querySelectorAll('[data-hippo-food]'))b.setAttribute('aria-pressed',String(b.dataset.hippoFood===game.hippoFood));
-  $('#piano-modes').hidden=kind!=='piano';
+  $('#piano-modes').hidden=kind!=='piano';$('#piano-cats').hidden=kind!=='piano';
+  for(const b of document.querySelectorAll('[data-piano-cat]'))b.setAttribute('aria-pressed',String(b.dataset.pianoCat===selectedCat));
   if(kind!=='piano'||pianoMode!=='interstellar')$('#official-track').replaceChildren();
   $('#official-track').hidden=kind!=='piano'||pianoMode!=='interstellar';
   if(!$('#official-track').hidden)ensureOfficialTrack();
@@ -115,6 +117,11 @@ function updateModes(){
 }
 for(const button of document.querySelectorAll('[data-wrap-mode]'))button.addEventListener('click',()=>{wrapMode=button.dataset.wrapMode;persist('boring-wrap-mode',wrapMode);game.wrapMode=wrapMode;game.popQueue=[];for(const cell of game.cells)cell.queued=false;updateModes();canvas.focus({preventScroll:true});});
 for(const button of document.querySelectorAll('[data-fruit-mode]'))button.addEventListener('click',()=>{saveProgress();fruitMode=button.dataset.fruitMode;persist('boring-fruit-mode',fruitMode);select('fruit');start();});
+for(const cat of PIANO_CATS){
+ const b=document.createElement('button');b.dataset.pianoCat=cat.id;b.setAttribute('aria-label',cat.name);b.setAttribute('aria-pressed',String(cat.id===selectedCat));
+ const thumb=document.createElement('canvas');thumb.width=120;thumb.height=110;thumb.setAttribute('aria-hidden','true');drawPianoCat(thumb.getContext('2d'),{id:cat.id,x:60,y:79,scale:.67});const name=document.createElement('span');name.textContent=cat.name;b.append(thumb,name);
+ b.addEventListener('click',()=>{selectedCat=cat.id;persist('boring-piano-cat',selectedCat);game.pianoCat=selectedCat;updateModes();canvas.focus({preventScroll:true});});$('#cat-choices').append(b);
+}
 function ensureOfficialTrack(){
   if($('#official-track a'))return;
   const caption=document.createElement('p');caption.textContent='星际穿越 · Hans Zimmer / WaterTower Music。官方音源在新窗口聆听，小猫跟着你敲键起舞。';

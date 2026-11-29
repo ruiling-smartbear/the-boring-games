@@ -1,3 +1,4 @@
+import {drawPianoCat,drawCatPaws} from './piano-cats.js';
 import {paperOval,paperBox,line,text,ellipsePath} from './playhouse-view.js';
 import {drawPaperStage} from './assets.js';
 import {hippoMouth} from './tactile-core.js';
@@ -25,14 +26,14 @@ function hippo(c,g,w){
  text(c,w<500?`喂到 ${g.hippoFedThisRound} / 8 · 落水扣机会`:`第 ${g.hippoRound} 顿 · 喂到 ${g.hippoFedThisRound} / 8 · 落水会扣机会`,w/2,347,w<500?12:15,blue);
 }
 function piano(c,g,w){
- bg(c,'moyu-music-room',w);const x=w/2,bounce=g.notes.length?Math.sin(g.t*21)*2:0;c.save();c.translate(x,161+bounce);
- paperOval(c,0,12,66,43,'#caaa74',2);poly(c,[[-53,-22],[-50,-79],[-22,-55],[21,-55],[50,-79],[56,-20]],'#d8bd8d');paperOval(c,0,-25,65,47,'#d8bd8d',1);eyes(c,0,-32,35);poly(c,[[-4,-19],[4,-19],[0,-14]],coral);line(c,[[-7,-9],[0,-5],[7,-9]],ink,1.5);for(const s of [-1,1])for(let i=0;i<2;i++)line(c,[[s*23,-15+i*7],[s*59,-19+i*13]],ink,1.3);c.restore();
+ bg(c,'moyu-music-room',w);const x=w/2,bounce=g.notes.length?Math.sin(g.t*21)*2:0;
+ drawPianoCat(c,{id:g.pianoCat,x,y:145,t:g.t,active:g.notes.length>0,note:g.lastNote});
  const left=24,kw=(w-48)/14,top=210;paperBox(c,18,204,w-36,111,blue,3);
  for(let i=0;i<14;i++){const active=g.notes.some(n=>n.index===i);paperBox(c,left+i*kw,top,kw-1,93,active?gold:'#fff3d6',i);if(active)text(c,'♪',left+(i+.5)*kw,281,21,blue);}
  for(let i=0;i<13;i++)if(![2,6,9].includes(i))paperBox(c,left+(i+1)*kw-kw*.27,top,kw*.54,54,ink,i);
- for(const s of [-1,1])paperOval(c,x+s*31+(g.lastNote-7)*2,208+bounce,19,12,'#d8bd8d',s);
+ drawCatPaws(c,{id:g.pianoCat,x,y:208+bounce,t:g.t,active:g.notes.length>0,note:g.lastNote});
  for(const n of g.notes){c.save();c.globalAlpha=Math.min(1,n.life*2);text(c,'♫',left+(n.index+.5)*kw,174-(.8-n.life)*105,23,blue);c.restore();}
- text(c,'键盘给你，小猫负责好听。',x,343,14,blue);
+
 }
 function croc(c,g,w){
  bg(c,'moyu-hippo-pond',w);const x=w/2,closed=g.crocClosed,shift=closed?47:0;

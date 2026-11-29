@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F3E2B9"><title>弹琴猫 · the boring games</title><link rel="stylesheet" href="pet.css"></head>
+<body><main class="pet" id="pet">
+<header><a class="brand" href="https://ruiling-smartbear.github.io/the-boring-games/#piano">the boring games</a><span>弹琴猫</span><button id="close" aria-label="关闭桌宠" hidden>×</button></header>
+<canvas id="piano" width="800" height="600" tabindex="0" aria-label="小猫钢琴，点击琴键或随便按键盘"></canvas>
+<nav aria-label="桌宠设置"><button id="cats" aria-expanded="false">橘子 ▾</button><select id="song" aria-label="选择曲子"><option value="free">自由乱弹</option><option value="bumblebee">野蜂飞舞</option><option value="moonlight">月光</option><option value="gymnopedie">吉姆诺佩蒂</option></select><button id="audio" aria-pressed="true">有耳机</button></nav>
+<section id="drawer" aria-label="选择小猫" hidden><div id="choices"></div></section>
+<p id="hint">点一下，再随便弹</p>
+</main><aside class="web-only"><a id="download" href="../downloads/Boring-Piano-Cat-Mac.zip" download>下载 Mac 桌宠 ↓</a><button id="popup">开个小窗 ↗</button><a href="../#piano">回小铺</a><small>© 2026 Ruilin Gao and Lin Zhong</small></aside>
+<script type="module" src="pet.js"></script></body></html>
