@@ -62,7 +62,7 @@ export class TactileGame{
     const code=[...String(key)].reduce((sum,c)=>sum+c.charCodeAt(0),0),index=indexOverride??code%14;
     this.score++;this.pianoIndex++;this.lastNote=index;
     this.notes.push({index,life:.8,angle:(code%9-4)*.1});
-    this.musicCues.push({key,index,step:this.pianoIndex-1});
+    this.musicCues.push({key,index,step:this.pianoIndex-1,...(/^(Digit|Numpad)[1-7]$/.test(key)?{degree:Number(key.at(-1))}:{})});
     if(this.notes.length>22)this.notes.shift();
   }
   keyDown(code){

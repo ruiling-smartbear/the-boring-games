@@ -397,3 +397,28 @@ for(const width of [400,960]){
 }
 const catalogBefore=GAMES.map(g=>g.id);for(const mode of Object.keys(SHELF_SORTS)){const games=sortedGames(GAMES,mode);assert.equal(games.length,49);assert.equal(new Set(games.map(g=>g.id)).size,49);assert.deepEqual([...games.map(g=>g.id)].sort(),[...catalogBefore].sort());assert.deepEqual(games.map(g=>g.id),sortedGames(GAMES,mode).map(g=>g.id));}assert.deepEqual(GAMES.map(g=>g.id),catalogBefore);assert.equal(sortedGames(GAMES,'relax')[0].id,'wrap');assert.ok(sortedGames(GAMES,'fun').slice(0,12).some(g=>g.id==='threehairs'));assert.deepEqual(sortedGames(GAMES,'invalid'),sortedGames(GAMES,'overall'));
 console.log('Passed: 49 games; 337 corn kernels and 310 sunflower seeds, independent three-bean pods and collected counts, three unique hair pulls with wake warning/catch/recovery, resumable multidirectional tape peeling, silent new toys, pause/resize/restart, and stable lossless three-mode shelf rankings.');
+
+// Piano rounds advance once per deliberate press and settle exactly once.
+const {PianoRound}=await import('./dist/piano-round.js');
+const steadyCat=new PianoRound();
+for(let i=0;i<32;i++)assert.ok(steadyCat.press(i*.3,i%14));
+assert.equal(steadyCat.finished,true);assert.equal(steadyCat.result.score,1000);
+const finishedCat=JSON.stringify(steadyCat.result);assert.equal(steadyCat.press(100,4),null);assert.equal(JSON.stringify(steadyCat.result),finishedCat);
+const rushedCat=new PianoRound();assert.ok(rushedCat.press(0));assert.equal(rushedCat.press(.02),null);assert.equal(rushedCat.step,1);
+const slowCat=new PianoRound();for(let i=0;i<32;i++)slowCat.press(i*.6);assert.ok(slowCat.result.score<1000&&slowCat.result.score>=500);
+for(const [mode,track]of Object.entries(PIANO_SCORES)){
+ const catRound=new PianoRound(mode);let previousTime=-1;
+ for(let i=0;i<track.events.length;i++){const event=track.events[i];assert.ok(event.at>=previousTime);previousTime=event.at;assert.ok(event.notes.every(n=>n>=21&&n<=108));assert.equal(event.notes.length,event.noteDurations.length);assert.ok(catRound.press(event.at,i%14));}
+ assert.equal(catRound.finished,true);assert.equal(catRound.result.score,1000);assert.equal(catRound.step,track.events.length);
+}
+console.log('Passed: all nine piano tracks, finite 32-note freestyle, steady/slow rhythm scoring, key-burst rejection and one-time final scores.');
+const {CHORD_MODES,chordVoicing,PIANO_INSTRUMENTS}=await import('./dist/piano-music.js');
+assert.deepEqual(chordVoicing(4),[53,65,69,72]);assert.deepEqual(chordVoicing(6),[57,69,72,76]);assert.deepEqual(chordVoicing(7),[59,71,74,77]);
+for(const [mode,pattern]of Object.entries(CHORD_MODES)){
+ const harmonyRound=new PianoRound(mode);for(let i=0;i<pattern.degrees.length*4;i++){const cue=harmonyRound.press(i*.6,i%14);assert.ok(cue);assert.deepEqual(pianoCue(cue,mode).notes,chordVoicing(pattern.degrees[i%pattern.degrees.length]));}
+ assert.equal(harmonyRound.result.score,1000);assert.equal(harmonyRound.press(100),null);
+ assert.deepEqual(pianoCue({step:0,index:0,degree:2},mode,{key:7}).notes,chordVoicing(2,7));
+}
+assert.equal(new Set(PIANO_INSTRUMENTS.map(p=>p.harmonics.join(','))).size,6);
+assert.deepEqual(pianoCue({step:0,index:0},'twinkle',{key:2}).notes,PIANO_SCORES.twinkle.events[0].notes.map(n=>n+2));
+console.log('Passed: major/minor/diminished triads, all four progression loops and scores, direct degree override, transposition and six distinct timbres.');

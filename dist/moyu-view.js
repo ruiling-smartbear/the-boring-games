@@ -1,3 +1,4 @@
+import {pianoInstrument} from './piano-music.js';
 import {drawPianoCat,drawCatPaws} from './piano-cats.js';
 import {paperOval,paperBox,line,text,ellipsePath} from './playhouse-view.js';
 import {drawPaperStage} from './assets.js';
@@ -28,7 +29,7 @@ function hippo(c,g,w){
 function piano(c,g,w){
  bg(c,'moyu-music-room',w);const x=w/2,bounce=g.notes.length?Math.sin(g.t*21)*2:0;
  drawPianoCat(c,{id:g.pianoCat,x,y:145,t:g.t,active:g.notes.length>0,note:g.lastNote});
- const left=24,kw=(w-48)/14,top=210;paperBox(c,18,204,w-36,111,blue,3);
+ const left=24,kw=(w-48)/14,top=210;paperBox(c,18,204,w-36,111,pianoInstrument(g.pianoInstrument).color,3);
  for(let i=0;i<14;i++){const active=g.notes.some(n=>n.index===i);paperBox(c,left+i*kw,top,kw-1,93,active?gold:'#fff3d6',i);if(active)text(c,'♪',left+(i+.5)*kw,281,21,blue);}
  for(let i=0;i<13;i++)if(![2,6,9].includes(i))paperBox(c,left+(i+1)*kw-kw*.27,top,kw*.54,54,ink,i);
  drawCatPaws(c,{id:g.pianoCat,x,y:208+bounce,t:g.t,active:g.notes.length>0,note:g.lastNote});

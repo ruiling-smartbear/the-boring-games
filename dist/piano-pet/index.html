@@ -3,8 +3,10 @@
 <body><main class="pet" id="pet">
 <header><a class="brand" href="https://ruiling-smartbear.github.io/the-boring-games/#piano">the boring games</a><span>弹琴猫</span><button id="close" aria-label="关闭桌宠" hidden>×</button></header>
 <canvas id="piano" width="800" height="600" tabindex="0" aria-label="小猫钢琴，点击琴键或随便按键盘"></canvas>
-<nav aria-label="桌宠设置"><button id="cats" aria-expanded="false">橘子 ▾</button><select id="song" aria-label="选择曲子"><option value="free">自由乱弹</option><option value="bumblebee">野蜂飞舞</option><option value="moonlight">月光</option><option value="gymnopedie">吉姆诺佩蒂</option></select><button id="audio" aria-pressed="true">有耳机</button></nav>
+<section id="result" class="result" aria-live="polite" hidden><b id="result-score"></b><button id="again">再弹一遍</button></section>
+<nav aria-label="桌宠设置"><button id="cats" aria-expanded="false">橘子 ▾</button><select id="song" aria-label="选择曲子"><option value="free">自由乱弹</option><option value="bumblebee">野蜂飞舞</option><option value="moonlight">月光</option><option value="gymnopedie">吉姆诺佩蒂</option></select><button id="instruments" aria-expanded="false">琴 ▾</button><button id="audio" aria-pressed="true">有耳机</button></nav>
 <section id="drawer" aria-label="选择小猫" hidden><div id="choices"></div></section>
+<section id="instrument-drawer" aria-label="选择乐器" hidden><div id="instrument-choices"></div><div class="harmony-options"><select id="key" aria-label="调性"></select><select id="pattern" aria-label="伴奏方式"><option value="block">齐奏</option><option value="arpeggio">分解和弦</option><option value="waltz">慢琶音</option></select></div></section>
 <p id="hint">点一下，再随便弹</p>
 </main><aside class="web-only"><a id="download" href="../downloads/Boring-Piano-Cat-Mac.zip" download>下载 Mac 桌宠 ↓</a><button id="popup">开个小窗 ↗</button><a href="../#piano">回小铺</a><small>© 2026 Ruilin Gao and Lin Zhong</small></aside>
 <script type="module" src="pet.js"></script></body></html>
