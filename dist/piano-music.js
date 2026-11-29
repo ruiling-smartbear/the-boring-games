@@ -8,6 +8,8 @@ export const PIANO_INSTRUMENTS=[
 ];
 export const pianoInstrument=id=>PIANO_INSTRUMENTS.find(p=>p.id===id)??PIANO_INSTRUMENTS[0];
 export const CHORD_MODES={
+ // A simple practice backing, not a transcription of the vocal melody.
+ airuhuo:{title:'爱如火 · 伴奏练习',degrees:[6,4,5,3],beat:60/130,sourceUrl:'https://www.youtube.com/watch?v=iL3-TmwiWEg',artist:'那艺娜'},
  chords4536251:{title:'伴奏 · 4536251',degrees:[4,5,3,6,2,5,1]},
  chords1645:{title:'伴奏 · 1645',degrees:[1,6,4,5]},
  chords1564:{title:'伴奏 · 1564',degrees:[1,5,6,4]},

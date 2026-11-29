@@ -45,11 +45,12 @@ for(const piano of PIANO_INSTRUMENTS){const b=document.createElement('button');b
 for(const item of PIANO_KEYS){const option=document.createElement('option');option.value=item.value;option.textContent=item.name;$('#key').append(option);}
 $('#instruments').addEventListener('click',()=>{$('#drawer').hidden=true;$('#cats').setAttribute('aria-expanded','false');$('#instrument-drawer').hidden=!$('#instrument-drawer').hidden;$('#instruments').setAttribute('aria-expanded',String(!$('#instrument-drawer').hidden));syncDrag();});
 $('#key').addEventListener('change',()=>{key=Number($('#key').value);canvas.focus();});$('#pattern').addEventListener('change',()=>{pattern=$('#pattern').value;canvas.focus();});
-function restart(){round=new PianoRound(mode);notes=[];$('#result').hidden=true;syncDrag();$('#hint').textContent='0 / '+round.total;canvas.focus();}
+function restart(){round=new PianoRound(mode);notes=[];$('#result').hidden=true;syncDrag();$('#hint').textContent='0 / '+round.total;const source=CHORD_MODES[mode]?.sourceUrl;$('#original-track').hidden=!source;if(source)$('#original-track').href=source;else $('#original-track').removeAttribute('href');canvas.focus();}
 $('#song').addEventListener('change',()=>{mode=$('#song').value;restart();});$('#again').addEventListener('click',restart);
 $('#close').addEventListener('click',()=>window.webkit?.messageHandlers?.pet?.postMessage('quit'));
 $('#popup').addEventListener('click',()=>window.open(location.href,'boring-piano-cat','popup,width=420,height=485'));
 document.addEventListener('visibilitychange',()=>{last=0;notes=[];});window.addEventListener('blur',()=>pointer=undefined);
 refresh();
+const requestedMode=new URLSearchParams(location.search).get('song');if([...$('#song').options].some(o=>o.value===requestedMode)){mode=requestedMode;$('#song').value=mode;restart();}
 function frame(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;t+=dt;for(const n of notes)n.life-=dt;notes=notes.filter(n=>n.life>0);c.clearRect(0,0,800,600);drawPetPiano(c,{width:800,height:600,id:cat,t,notes,lastNote,instrument});requestAnimationFrame(frame);}
 requestAnimationFrame(frame);

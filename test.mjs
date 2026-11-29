@@ -415,10 +415,10 @@ console.log('Passed: all nine piano tracks, finite 32-note freestyle, steady/slo
 const {CHORD_MODES,chordVoicing,PIANO_INSTRUMENTS}=await import('./dist/piano-music.js');
 assert.deepEqual(chordVoicing(4),[53,65,69,72]);assert.deepEqual(chordVoicing(6),[57,69,72,76]);assert.deepEqual(chordVoicing(7),[59,71,74,77]);
 for(const [mode,pattern]of Object.entries(CHORD_MODES)){
- const harmonyRound=new PianoRound(mode);for(let i=0;i<pattern.degrees.length*4;i++){const cue=harmonyRound.press(i*.6,i%14);assert.ok(cue);assert.deepEqual(pianoCue(cue,mode).notes,chordVoicing(pattern.degrees[i%pattern.degrees.length]));}
+ const harmonyRound=new PianoRound(mode);for(let i=0;i<pattern.degrees.length*4;i++){const cue=harmonyRound.press(i*(pattern.beat??.6),i%14);assert.ok(cue);assert.deepEqual(pianoCue(cue,mode).notes,chordVoicing(pattern.degrees[i%pattern.degrees.length]));}
  assert.equal(harmonyRound.result.score,1000);assert.equal(harmonyRound.press(100),null);
  assert.deepEqual(pianoCue({step:0,index:0,degree:2},mode,{key:7}).notes,chordVoicing(2,7));
 }
 assert.equal(new Set(PIANO_INSTRUMENTS.map(p=>p.harmonics.join(','))).size,6);
 assert.deepEqual(pianoCue({step:0,index:0},'twinkle',{key:2}).notes,PIANO_SCORES.twinkle.events[0].notes.map(n=>n+2));
-console.log('Passed: major/minor/diminished triads, all four progression loops and scores, direct degree override, transposition and six distinct timbres.');
+console.log('Passed: major/minor/diminished triads, all accompaniment loops and scores, direct degree override, transposition and six distinct timbres.');

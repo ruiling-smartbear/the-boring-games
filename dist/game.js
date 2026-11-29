@@ -108,8 +108,9 @@ function updateModes(){
   for(const b of document.querySelectorAll('[data-hippo-food]'))b.setAttribute('aria-pressed',String(b.dataset.hippoFood===game.hippoFood));
   $('#piano-modes').hidden=kind!=='piano';$('#piano-cats').hidden=kind!=='piano';$('#piano-tone').hidden=kind!=='piano';
   for(const b of document.querySelectorAll('[data-piano-cat]'))b.setAttribute('aria-pressed',String(b.dataset.pianoCat===selectedCat));
-  if(kind!=='piano'||pianoMode!=='interstellar')$('#official-track').replaceChildren();
-  $('#official-track').hidden=kind!=='piano'||pianoMode!=='interstellar';
+  const hasTrack=pianoMode==='interstellar'||Boolean(CHORD_MODES[pianoMode]?.sourceUrl);
+  if(kind!=='piano'||!hasTrack)$('#official-track').replaceChildren();
+  $('#official-track').hidden=kind!=='piano'||!hasTrack;
   if(!$('#official-track').hidden)ensureOfficialTrack();
   $('#wrap-modes').hidden=kind!=='wrap';$('#fruit-modes').hidden=kind!=='fruit';
   for(const b of document.querySelectorAll('[data-wrap-mode]'))b.setAttribute('aria-pressed',String(b.dataset.wrapMode===wrapMode));
@@ -127,9 +128,9 @@ for(const item of PIANO_INSTRUMENTS){const b=document.createElement('button');b.
 for(const item of PIANO_KEYS){const o=document.createElement('option');o.value=item.value;o.textContent=item.name;$('#piano-key').append(o);}
 $('#piano-key').addEventListener('change',()=>{pianoKey=Number($('#piano-key').value);canvas.focus({preventScroll:true});});$('#piano-pattern').addEventListener('change',()=>{pianoPattern=$('#piano-pattern').value;canvas.focus({preventScroll:true});});
 function ensureOfficialTrack(){
-  if($('#official-track a'))return;
-  const caption=document.createElement('p');caption.textContent='星际穿越 · Hans Zimmer / WaterTower Music。官方音源在新窗口聆听，小猫跟着你敲键起舞。';
-  const link=document.createElement('a');link.href='https://www.youtube.com/watch?v=vPA6T0la6uI';link.target='_blank';link.rel='noopener';link.textContent='打开官方音源';$('#official-track').replaceChildren(caption,link);
+  const container=$('#official-track');if(container.dataset.mode===pianoMode&&container.querySelector('a'))return;
+  const track=CHORD_MODES[pianoMode],caption=document.createElement('p');caption.textContent=track?'爱如火 · 那艺娜 · 伴奏练习':'星际穿越 · Hans Zimmer / WaterTower Music';
+  const link=document.createElement('a');link.href=track?.sourceUrl??'https://www.youtube.com/watch?v=vPA6T0la6uI';link.target='_blank';link.rel='noopener';link.textContent=track?'听原曲 ↗':'打开官方音源';container.replaceChildren(caption,link);container.dataset.mode=pianoMode;
 }
 for(const button of document.querySelectorAll('[data-piano-mode]'))button.addEventListener('click',()=>{
   pianoMode=PIANO_MODES.includes(button.dataset.pianoMode)?button.dataset.pianoMode:'free';game.pianoIndex=0;

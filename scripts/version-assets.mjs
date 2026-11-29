@@ -17,7 +17,7 @@ async function versionPages(dir){
     }
     if(!entry.name.endsWith('.html'))continue;
     const html=await readFile(path,'utf8');
-    await writeFile(path,html.replace(/((?:src|href)="(?:game\.js|pet\.js|style\.css|pet\.css|icon\.svg|art\/[^"?]+\.svg))(?:\?[^"]*)?"/g,`$1?v=${version}"`));
+    await writeFile(path,html.replace(/((?:src|href)="(?:game\.js|pet\.js|style\.css|pet\.css|icon\.svg|(?:\.\.\/)?downloads\/[^"?]+\.zip|art\/[^"?]+\.svg))(?:\?[^"]*)?"/g,`$1?v=${version}"`));
   }
 }
 await versionPages(directory);
